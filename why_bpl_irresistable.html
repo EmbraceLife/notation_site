@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%232c3e50'/%3E%3Ctext x='50' y='70' font-size='56' text-anchor='middle' fill='%23f7f4ea' font-family='monospace'%3E%E2%8D%B3%3C/text%3E%3C/svg%3E">
+<title>为什么 BPL 如此特别</title>
+<style>
+:root { --ink:#2c3e50; --paper:#fdfcf8; --line:#e5dfd1; --accent:#a8843c; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Georgia, serif;
+  background: var(--paper); color: var(--ink); line-height: 1.85; }
+#topbar { position: sticky; top: 0; z-index: 800; background: #2c3e50; color: #fff;
+  display: flex; align-items: center; gap: 8px; padding: 10px 18px; flex-wrap: wrap;
+  box-shadow: 0 2px 10px rgba(0,0,0,.18); }
+#topbar .site-title { font-size: 15px; font-weight: 700; margin-right: 8px; letter-spacing: .02em; }
+#topbar .hint { font-size: 12px; color: #cdd6de; margin-left: auto; }
+#main { display: flex; align-items: flex-start; }
+#toc { position: sticky; top: 56px; width: 300px; max-height: calc(100vh - 70px); overflow-y: auto;
+  padding: 16px 14px; border-right: 1px solid var(--line); flex: none; font-size: 13.5px; }
+#toc .toc-group { font-size: 12px; color: #9a927f; padding: 3px 4px; font-weight: 600; letter-spacing: .05em; }
+#toc .toc-sec { display: block; color: #5a6a7a; text-decoration: none; padding: 4px 6px; border-radius: 4px; }
+#toc .toc-sec:hover { background: #f0ecdf; color: var(--ink); }
+#toc .toc-sec.toc-active { background: #f0ecdf; color: #b4512a; font-weight: 600; }
+#content { flex: 1; min-width: 0; padding: 26px 40px 70px; max-width: 980px; }
+h1.page-title { font-size: 27px; margin: 4px 0 6px; line-height: 1.3; }
+p.page-sub { color: #7c7462; margin: 0 0 26px; font-size: 14px; }
+/* card 模式（v59 对齐全站） */
+#topbar .langbar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-left: 12px; }
+#topbar .langbar .lb-label { font-size: 12px; color: #cdd6de; }
+#topbar .langbar button { border: 1px solid #5a7d9c; background: rgba(255,255,255,.12); color: #fff;
+  border-radius: 5px; padding: 4px 14px; font-size: 13px; cursor: pointer; }
+#topbar .langbar button.on { background: #0066cc; color: #fff; border-color: #0066cc; }
+.sec { border: 1px solid #e5dfd0; border-radius: 14px; margin: 16px 0 22px; overflow: hidden;
+  background: #fff; box-shadow: 0 1px 4px rgba(60,50,20,.05); scroll-margin-top: 72px; }
+.sec-line { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; padding: 12px 16px 8px;
+  background: #faf8f1; }
+.sec-no { font-size: 12px; letter-spacing: .08em; color: #a3967a; font-weight: 800; }
+.sec-name { font-size: 16.5px; font-weight: 800; color: #3a3220; }
+.lane { border-bottom: 1px dashed #ece6d8; }
+.lane:last-child { border-bottom: none; }
+.lane-hd { display: flex; align-items: center; justify-content: space-between; padding: 7px 16px;
+  cursor: pointer; user-select: none; }
+.lane-hd span { font-size: 12px; letter-spacing: .08em; color: #8a8070; text-transform: uppercase; font-weight: 700; }
+.cb { border: 1px solid #d8d2c0; background: #fff; border-radius: 6px; width: 26px; height: 26px;
+  font-size: 15px; line-height: 1; color: #7a7260; cursor: pointer; }
+.cb:hover { border-color: #b8a66a; color: #8a7420; }
+.lane-bd { padding: 4px 16px 14px; }
+.lane-bd.collapsed { display: none; }
+.lane-bd p { margin: 8px 0; }
+.en-p { margin: 8px 0; white-space: pre-wrap; }
+p.art { margin: 0 0 18px; }
+ul.art { padding-left: 22px; margin: 0 0 20px; }
+ul.art > li { margin-bottom: 13px; }
+ul.art ul { padding-left: 20px; margin-top: 10px; }
+ul.art ul > li { margin-bottom: 9px; color: #3d4f5f; }
+pre { background: #f7f4ea; border: 1px solid var(--line); border-radius: 10px;
+  padding: 12px 16px; overflow-x: auto; font-family: "APL385 Unicode", Menlo, Consolas, monospace;
+  font-size: 13.5px; line-height: 1.6; margin: 0 0 20px; }
+code { font-family: "APL385 Unicode", Menlo, Consolas, monospace; }
+p code, li code { background: #f3efe3; padding: 1px 5px; border-radius: 4px; font-size: .92em; }
+#toc-handle, #toc-scrim { display: none; }
+@media (max-width: 860px) {
+  #toc { position: fixed; left: 0; top: 0; bottom: 0; width: 300px; max-width: 86vw;
+    background: var(--paper); transform: translateX(-102%); transition: transform .3s ease;
+    z-index: 870; box-shadow: 8px 0 28px rgba(0,0,0,.1); }
+  #toc.open { transform: translateX(0); }
+  #toc-handle { display: flex; position: fixed; left: 0; top: 50%; transform: translateY(-50%);
+    width: 20px; height: 64px; background: rgba(44,62,80,.82); color: #fff; border-radius: 0 10px 10px 0;
+    align-items: center; justify-content: center; cursor: pointer; font-size: 13px; z-index: 860;
+    box-shadow: 2px 0 8px rgba(0,0,0,.12); }
+  #toc-scrim { display: block; position: fixed; inset: 0; background: rgba(20,20,20,.25);
+    z-index: 865; opacity: 0; pointer-events: none; transition: opacity .3s; }
+  #toc.open ~ #toc-scrim { opacity: 1; pointer-events: auto; }
+}
+
+#rail { position: fixed; top: 0; right: 0; bottom: 0; width: 320px; max-width: 86vw;
+  background: #faf8f2; border-left: 1px solid #d8d2c4; box-shadow: -8px 0 28px rgba(0,0,0,.08);
+  transform: translateX(102%); transition: transform .3s ease; z-index: 900; overflow-y: auto; }
+#rail.open { transform: translateX(0); }
+#rail .rail-inner { padding: 22px 18px 40px; }
+#rail .rail-title { font-size: 13px; letter-spacing: .08em; color: #8a8070; text-transform: uppercase;
+  margin: 0 0 14px; border-bottom: 1px solid #e5dfd1; padding-bottom: 10px; }
+#rail .rail-btn { display: block; text-decoration: none; padding: 11px 12px; margin-bottom: 6px;
+  border-radius: 10px; border: 1px solid #e5dfd1; background: #fff; transition: all .15s; }
+#rail .rail-btn:hover { border-color: #b9a583; background: #fffdf7; }
+#rail .rail-btn.active { background: #2c3e50; border-color: #2c3e50; }
+#rail .rail-btn.active .rb-title { color: #fff; }
+#rail .rail-btn.active .rb-sub { color: #cfd8de; }
+#rail .rb-title { font-size: 15px; font-weight: 700; color: #2c3e50; display: block; }
+#rail .rb-sub { font-size: 11.5px; color: #9a927f; display: block; margin-top: 2px; }
+#rail .rb-now { font-size: 10.5px; color: #8a8070; display: block; margin-top: 3px; letter-spacing: .05em; }
+#rail .rail-btn.active .rb-now { color: #b8c6ce; }
+/* ---- 子菜单分组 ---- */
+#rail .rail-group { margin-bottom: 6px; }
+#rail .rail-group .rail-sub { display: none; margin: 2px 0 8px 18px; border-left: 2px solid #e5dfd1;
+  padding-left: 10px; }
+#rail .rail-group.open .rail-sub { display: block; }
+#rail .rail-group.open > .rail-btn.rail-parent { background: #2c3e50; border-color: #2c3e50; }
+#rail .rail-group.open > .rail-btn.rail-parent .rb-title { color: #fff; }
+#rail .rail-group.open > .rail-btn.rail-parent .rb-sub { color: #cfd8de; }
+#rail .rail-btn.rail-parent { cursor: pointer; }
+#rail .rb-caret { float: right; color: #a3967a; font-size: 12px; line-height: 1.4; margin-left: 6px;
+  transition: transform .15s; }
+#rail .rail-group.open > .rail-btn.rail-parent .rb-caret { color: #cfd8de; transform: rotate(90deg); }
+#rail .rail-btn.rail-child { padding: 5px 9px; margin-bottom: 3px; margin-left: 4px; }
+#rail .rail-btn.rail-child .rb-title { font-size: 12.5px; }
+#rail .rail-btn.rail-child .rb-sub { font-size: 10.5px; }
+#rail .rail-btn.rail-child .rb-now { display: none; }
+#rail .rail-group.open > .rail-btn.rail-parent .rb-now { color: #b8c6ce; }
+#rail-handle { position: fixed; top: 50%; right: 0; transform: translateY(-50%); z-index: 950;
+  width: 20px; height: 64px; background: rgba(44,62,80,.82); color: #fff; border-radius: 10px 0 0 10px;
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+  font-size: 13px; user-select: none; box-shadow: -2px 0 8px rgba(0,0,0,.12); }
+#rail-handle:hover { background: #2c3e50; }
+#rail-hot { position: fixed; top: 0; right: 0; bottom: 0; width: 9px; z-index: 890; }
+#rail-scrim { position: fixed; inset: 0; background: rgba(20,20,20,.25); z-index: 895;
+  opacity: 0; pointer-events: none; transition: opacity .3s; }
+#rail.open ~ #rail-scrim { opacity: 1; pointer-events: auto; }
+
+
+/* 逐步执行 explain 区域 */
+.run-explain{margin-top:10px;border-top:1px dashed #d8c9a8;padding-top:10px}
+.run-explain-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.run-explain-head .label{font-size:13px;color:#8a7a55;font-weight:700}
+.explain-btn{font-size:13px;padding:4px 14px;border:0;border-radius:6px;background:#6b8e4e;color:#fff;cursor:pointer;font-weight:700}
+.explain-btn:hover{background:#5a7a40}
+.explain-editor{width:100%;min-height:60px;box-sizing:border-box;font-family:"APL385 Unicode",Menlo,Consolas,monospace;font-size:14px;line-height:1.6;background:#fff;color:#222;border:1px solid #cdbb96;border-radius:8px;padding:8px 10px;resize:vertical;white-space:pre}
+.explain-editor:focus{outline:2px solid #9ab87a}
+.explain-status{font-size:12px;color:#8a7a55}
+.explain-step{display:flex;gap:8px;align-items:baseline;padding:4px 8px;border-bottom:1px dotted #e3d4ae;font-family:Menlo,Consolas,monospace;font-size:13px}
+.explain-step:last-child{border-bottom:0}
+.explain-step .n{color:#6b8e4e;width:22px;flex:none;font-size:11px}
+.explain-step .src{color:#5a4a22;flex:1;white-space:pre-wrap;word-break:break-all}
+.explain-step .res{color:#2a5a2a;white-space:pre-wrap;word-break:break-all}
+.explain-step.skip{opacity:.4}
+.explain-step.skip .res{color:#999}
+.explain-out{margin-top:6px;border:1px solid #d3e0b8;border-radius:8px;background:#f8faf4;padding:6px 0;display:none}
+.explain-out.show{display:block}
+.explain-switch{position:relative;display:inline-block;width:36px;height:20px;flex:none}
+.explain-switch input{opacity:0;width:0;height:0}
+.explain-switch .slider{position:absolute;cursor:pointer;inset:0;background:#ccc;border-radius:20px;transition:.2s}
+.explain-switch .slider:before{position:absolute;content:"";height:14px;width:14px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.2s}
+.explain-switch input:checked + .slider{background:#6b8e4e}
+.explain-switch input:checked + .slider:before{transform:translateX(16px)}
+.explain-mode-label{font-size:12px;color:#6b8e4e;font-weight:700;min-width:36px}
+
+
+/* Notation 代码搜索 */
+.nsearch-fab{position:fixed;top:12px;right:12px;z-index:9999;display:flex;align-items:center;gap:6px}
+.nsearch-fab input{width:220px;padding:6px 10px;border:1px solid #cdbb96;border-radius:18px;font-size:13px;background:#fff;color:#222;outline:none}
+.nsearch-fab input:focus{border-color:#6b8e4e;box-shadow:0 0 0 2px rgba(107,142,78,.2)}
+.nsearch-fab button{padding:6px 14px;border:0;border-radius:18px;background:#6b8e4e;color:#fff;font-size:13px;cursor:pointer;font-weight:700}
+.nsearch-fab button:hover{background:#5a7a40}
+.nsearch-results{position:fixed;top:48px;right:12px;width:420px;max-height:70vh;overflow-y:auto;background:#fff;border:1px solid #cdbb96;border-radius:10px;box-shadow:0 4px 20px rgba(0,0,0,.15);z-index:9999;display:none;padding:8px}
+.nsearch-results.show{display:block}
+.nsearch-results .nsearch-title{font-size:13px;font-weight:700;color:#8a7a55;padding:4px 8px;border-bottom:1px solid #eee}
+.nsearch-item{padding:8px;border-bottom:1px dotted #e3d4ae;cursor:pointer}
+.nsearch-item:hover{background:#f8faf4}
+.nsearch-item .ctx{font-size:12px;color:#6b8e4e;font-weight:700;margin-bottom:2px}
+.nsearch-item .code{font-family:Menlo,Consolas,monospace;font-size:12px;color:#5a4a22;white-space:pre-wrap;word-break:break-all;max-height:60px;overflow:hidden}
+.nsearch-item .file{font-size:11px;color:#999;margin-top:2px}
+.nsearch-empty{padding:16px;text-align:center;color:#999;font-size:13px}
+
+.nsearch-footer{padding:6px 8px;font-size:11px;color:#999;border-top:1px solid #eee;text-align:right}
+</style>
+</head>
+<body>
+<div id="toc-handle" aria-label="打开目录">‹</div>
+<div id="toc-scrim"></div>
+<header id="topbar">
+  <span class="site-title">为什么 BPL 如此特别</span>
+  <span class="langbar">
+    <span class="lb-label">语言：</span>
+    <button data-lang="en" onclick="setMode('en')">只看英文</button>
+    <button data-lang="zh" onclick="setMode('zh')">只看中文</button>
+    <button data-lang="both" onclick="setMode('both')">中英对照</button>
+  </span>
+  <span class="hint">4 卡 · 一篇思想介绍 · 右侧热区滑出站点导航</span>
+</header>
+<div id="main">
+<nav id="toc"><div class="toc-group">目录 Contents</div><a class="toc-sec" href="#c0">引言 Introduction</a><a class="toc-sec" href="#c1">一、什么是 BPL（我的理解）</a><a class="toc-sec" href="#c2">二、汉字 BPL - 天作之合</a><a class="toc-sec" href="#c3">三、让数学成为我的 hobby</a></nav>
+<div id="content">
+  <h1 class="page-title">为什么 BPL 如此特别</h1>
+  <p class="page-sub">Why BPL is irresistible to me · Kenny（深度碎片）@shendusuipian</p>
+<section class="sec" id="c0"><div class="sec-line"><span class="sec-no">Intro</span><span class="sec-name">引言 Introduction</span></div><div class="lane en"><div class="lane-hd"><span>English</span><button class="cb" data-lane="en">−</button></div><div class="lane-bd" data-lane="en"><div class="en-p"><p class="art">I&#x27;m Kenny (@shendusuipian). I&#x27;ve tinkered with programming languages like Python for years—dabbled, even—but never truly mastered one. BPL might just change that. Why?</p></div></div></div><div class="lane zh"><div class="lane-hd"><span>中文</span><button class="cb" data-lane="zh">−</button></div><div class="lane-bd" data-lane="zh"><p class="art">我是 Kenny（深度碎片，@shendusuipian）。接触编程语言如 Python 很多年，从没真正坚持使用并熟练掌握过任何一门语言。但 BPL 可能会改变这一遗憾的事实，为什么呢？</p></div></div></section><section class="sec" id="c1"><div class="sec-line"><span class="sec-no">S01</span><span class="sec-name">一、什么是 BPL（我的理解）</span></div><div class="lane en"><div class="lane-hd"><span>English</span><button class="cb" data-lane="en">−</button></div><div class="lane-bd" data-lane="en"><div class="en-p"><p class="art">What is BPL? In one line: <strong>mathematics notation and programming language, fused into one.</strong> As notation, it expresses mathematical ideas and arguments with the freedom, flexibility and precision of mathematics itself. As a language, it is WYSIWYG: write it, run it; run it, verify it. The mathematician&#x27;s pen and the engineer&#x27;s machine at once—think like a mathematician, and have the answer computed before your eyes.</p></div><div class="en-p"><p class="art">And one thing I want to stress: as notation, BPL is not a pen that *records* thought—it is a lens that *focuses* it. You think while writing it; while reading it, it guides you, assists you—sharper, more creative, more efficient thinking. Notation serves thought; not the other way around.</p></div><div class="en-p"><p class="art">It is a <strong>universal general language</strong>—and a <strong>universal general library</strong>. pandas, numpy, matplotlib, PyTorch: each is a powerful specialist, guarding its own turf. BPL is a single general notation that quietly does everything they do—faster, better. Generality beats specialism; &quot;universal&quot; is earned, not claimed.</p></div><div class="en-p"><p class="art">And the third thing that wins me over: <strong>every notation can be spoken in Chinese.</strong> To Jeremy, Chinese may even be the ideal home for BPL&#x27;s operator symbols—one glyph, one concept, exactly like BPL&#x27;s one-symbol-one-operation. Why? The full argument comes in the next chapter.</p></div></div></div><div class="lane zh"><div class="lane-hd"><span>中文</span><button class="cb" data-lane="zh">−</button></div><div class="lane-bd" data-lane="zh"><p class="art">BPL 是什么？一句话：<strong>数学记号与编程语言，合二为一</strong>。作为数学记号，它自由、灵活、准确地表达数学概念与数学论证——这是数学思想的天然载体；作为编程语言，它所见即所得：写出来就能运行，运行了就能验证。既是数学家的笔，又是工程师的机器：能像数学家那样思考，也能像工程师那样立刻算出答案给你看。</p><p class="art">还有一层，我想特别强调：作为数学记号，BPL 不只是<strong>记录</strong>思想的笔，更是<strong>思考</strong>的工具。你写下它的时候在思考；你读它的时候，它在引导你、辅助你——帮你更清晰、更有创造力、更高效地看见问题的本质。记号为思想服务，而不是相反。</p><p class="art">它是 <strong>universal general language</strong>，也是 <strong>universal general library</strong>。pandas、numpy、matplotlib、PyTorch——每一个都是强大而专用的库，各守一摊。BPL 是通用的数学记号，却一个人包办了它们所有的事——而且更快、更好。通用，战胜了专用：这让&quot;universal&quot;名副其实。</p><p class="art">而最打动我的，是它的第三种本色：<strong>一切记号都可以用中文来表达</strong>。在 Jeremy 看来，中文甚至是 BPL 运算符符号最理想的宿主——汉字天生就是&quot;一个字、一个概念&quot;，和 BPL 的&quot;一个符号、一个操作&quot;是同一套思维。具体为什么，下一章细讲。</p></div></div></section><section class="sec" id="c2"><div class="sec-line"><span class="sec-no">S02</span><span class="sec-name">二、汉字 BPL - 天作之合</span></div><div class="lane en"><div class="lane-hd"><span>English</span><button class="cb" data-lane="en">−</button></div><div class="lane-bd" data-lane="en"><div class="en-p"><p class="art">Two questions: why Chinese characters and BPL are a match made in heaven—and what that means for you as a Chinese speaker.</p></div><div class="en-p"><p class="art"><strong>Why Chinese and BPL are a match made in heaven:</strong></p></div><div class="en-p"><p class="art">These four are not four phrasings of one idea. They stand on four independent dimensions—<strong>structure, quantity, reference, and cognition</strong>. Lose any one, and hanzi BPL is missing a limb. See each one&#x27;s distinct territory:</p></div><div class="en-p"><ul class="art"><li><strong>Isomorphic expressiveness — how the marks combine</strong>: This is about the system as a whole: the way several marks fit together must mirror the way your thoughts fit together. It doesn&#x27;t care what a single symbol stands for (that&#x27;s glyph-as-concept&#x27;s job); it cares about the structure *between* marks.<ul><li>Example: <code>(1加位5)加(转1加位5)</code> — the parenthesized &quot;count forward&quot; and &quot;count backward&quot; are each worked out, then added. The order of the marks is the order of your thinking. APL&#x27;s arrays, its function composition—all this structural isomorphism.</li><li>Counter-example (English): letters make words purely linearly (c-a-t); there is no &quot;concept structure&quot; inside a word. English writes sounds, not the shape of thoughts—so it cannot put the structure of an idea directly into its marks.</li></ul></li><li><strong>Semantic density — how much meaning fits</strong>: This is about quantity. The other three are qualities—what marks look like, how they refer, how they read. This one is a number: how much meaning per unit of mark.<ul><li>Example: <code>x是加总除数</code> — seven characters carry &quot;the average equals the sum divided by the count&quot;; English needs &quot;the average is the sum divided by the count,&quot; eight words. Chinese is one character per morpheme—dense by design; Latin and Greek polysyllables pack far less into the same space.</li><li>Why it matters: a chain of thought too long doesn&#x27;t fit in your head. Low density, and you forget the start before you finish—density decides whether an idea can even be turned around in your mind.</li></ul></li><li><strong>Glyph-as-concept — how one glyph refers</strong>: This is about a single mark&#x27;s reference: the glyph binds directly to the concept (form→meaning), skipping sound. Linguistics calls this pleremic—a &quot;full&quot; sign; hanzi are full, form and meaning in one body.<ul><li>Example: the glyph <code>形</code> is &quot;shape&quot; itself; <code>根</code> is &quot;root&quot; itself. Latin <code>a</code> and Greek <code>α</code> are cenemic—&quot;empty&quot; signs—they record sound, not meaning: a form→sound→meaning two-step. Why is <code>a</code> &quot;a&quot;? Pure convention.</li><li>The distinction: this one works on points (how one glyph binds one concept); isomorphism works on networks (how marks combine). One governs the unit; the other, the structure.</li></ul></li><li><strong>Ideographic affinity — how smoothly you read</strong>: This is about the reader&#x27;s side—not a property of Chinese, but of your relationship with it. The first three live in the language system; this one lives in your mind: decades of walking the direct path &quot;see form → get meaning.&quot;<ul><li>Example: <code>转 1 2 3</code> — you don&#x27;t need &quot;转→zhuǎn→turn→reverse,&quot; four hops. One hop and you&#x27;re there. A Greek-alphabet reader staring at <code>⌽</code> has no such path—⌽ is an empty sign; first he must memorize the convention &quot;⌽ = reverse.&quot;</li><li>The distinction: glyph-as-concept says &quot;Chinese offers a direct path&quot; (it objectively exists); ideographic affinity says &quot;you happen to have walked it all your life&quot; (it subjectively fits). The road being there is one thing; how naturally you walk it is another.</li></ul></li></ul></div><div class="en-p"><p class="art"><strong>What it means for Chinese speakers:</strong></p></div><div class="en-p"><ul class="art"><li><strong>Reduced cognitive load</strong>: no need to memorize arbitrary glyphs like ⍋ ⌽ ⍴—you read characters whose meanings you&#x27;ve known since childhood.<ul><li>Example: APL&#x27;s <code>⌽</code> (reverse), <code>⍉</code> (transpose), <code>⍴</code> (reshape) are three unrelated glyphs learned by rote; hanzi BPL&#x27;s <code>转</code>, <code>翻</code>, <code>形</code> are characters you use every day—read once, remembered forever.</li></ul></li><li><strong>Semantic transparency</strong>: a Chinese reader sees intent at a glance; APL&#x27;s glyphs baffle even veteran programmers.<ul><li>Example: <code>⌽ 1 2 3</code>—without knowing APL, the glyph reveals nothing. <code>转 1 2 3</code>—the character says it on its face: turn it around → <code>3 2 1</code>.</li></ul></li><li><strong>A truly native programming idiom</strong>: Jeremy&#x27;s &quot;truly native Chinese programming idiom&quot;—not a Chinese shell over English keywords, but programming in the actual fabric of the Chinese language.<ul><li>Example: assignment isn&#x27;t <code>x = 5</code> wearing a Chinese costume; it&#x27;s Chinese grammar itself: <code>x是5</code> (&quot;x is 5&quot;). Even comments are native: <code>注 这段是说明</code> instead of <code>⍝ This is a comment</code>.</li></ul></li><li><strong>Mnemonic advantage</strong>: characters carry etymology and history—natural memory hooks (Jeremy traced each one through <a href="https://wenlin.com">wenlin.com</a>).<ul><li>Example: <code>⍺</code> (alpha) pairs with <code>甲</code> (jiǎ), <code>⍵</code> (omega) with <code>乙</code> (yǐ)—the 甲乙丙丁 ordinal sequence you knew since childhood: alpha is the first letter, omega the last; the Heavenly Stems start exactly where alpha does. No Greek alphabet required.</li></ul></li><li><strong>Code as prose</strong>: to a Chinese reader, a line of BPL reads like compressed natural language; a Latin-alphabet user must first learn a whole foreign vocabulary of symbols.<ul><li>Example: <code>avg是加总除数</code> reads as a Chinese sentence: &quot;the average is the sum divided by the count.&quot; APL&#x27;s <code>avg←+/÷≢</code> is alien script to the uninitiated.</li></ul></li></ul></div><div class="en-p"><p class="art"><strong>The key insight</strong>: for Chinese speakers, most programming languages raise a double wall—first English, then programming concepts. BPL&#x27;s hanzi mode tears down the first wall entirely, and the concepts dock directly with the characters: BPL&#x27;s symbols are the very concepts of a script you already know.</p></div></div></div><div class="lane zh"><div class="lane-hd"><span>中文</span><button class="cb" data-lane="zh">−</button></div><div class="lane-bd" data-lane="zh"><p class="art">先讲两件事：汉字为什么和 BPL 天生一对，以及这对汉字使用者到底意味着什么。</p><p class="art"><strong>为什么汉字和 BPL 天生一对：</strong></p><p class="art">这四条不是&quot;换四种说法讲同一件事&quot;，而是站在四个互不相干的维度上：<strong>结构、数量、指称、认知</strong>。少任何一条，汉字 BPL 都会缺一块。分别看它们各自守住的独特位置：</p><ul class="art"><li><strong>同构表达力（isomorphic expressiveness）——管&quot;记号之间怎么组合&quot;</strong>：它说的是<strong>系统整体</strong>：几个记号拼在一起的方式，必须镜像你脑子里想法拼在一起的方式。它不管单个符号代表什么（那是字形即概念的事），只关心记号<strong>之间的结构</strong>。<ul><li>例：<code>(1加位5)加(转1加位5)</code>——括号里&quot;正着数&quot;和&quot;倒着数&quot;各自算好，再相加。记号的组合顺序，就是你思考的顺序。APL 的数组、函数组合，全是这种&quot;结构同构&quot;。</li><li>反例（英语）：字母拼词是纯线性（c-a-t），词内部没有概念结构这回事——英语记的是<strong>音</strong>，不是想法的<strong>形状</strong>。所以英语没法&quot;把想法的结构直接摆进记号里&quot;。</li></ul></li><li><strong>语义密度（semantic density）——管&quot;同样的意思装多少记号&quot;</strong>：它说的是<strong>数量</strong>。其他三条都是质——记号长什么样、怎么指称、读起来顺不顺；只有这一条是量：单位体积里装了多少信息。<ul><li>例：<code>x是加总除数</code>——七个字装下&quot;平均值等于所有数加起来除以个数&quot;；英文要写 &quot;the average is the sum divided by the count&quot;，八个词。汉字一字一语素，天生高密度；拉丁、希腊的多音节长词在同样的空间里装得少。</li><li>为什么重要：想法链条太长就装不进脑子。密度低，思考到一半就忘了前面——密度决定了<strong>思考能不能在脑海里转得动</strong>。</li></ul></li><li><strong>字形即概念（natural glyph-concept mapping）——管&quot;一个字怎么指称一个概念&quot;</strong>：它说的是<strong>单个记号的性质</strong>：字形直接绑概念（形→义），不经过发音。语言学里这叫 pleremic（&quot;满&quot;符号）——汉字一个字是&quot;满&quot;的，形义同体。<ul><li>例：<code>形</code> 的字形就是&quot;形状&quot;本身，<code>根</code> 的字形就是&quot;根&quot;。而拉丁字母 <code>a</code>、希腊字母 <code>α</code> 是 cenemic（&quot;空&quot;符号）——只记音、不载义，是&quot;形→音→义&quot;两步路。<code>a</code> 为什么是 a？纯约定。</li><li>区分：这一条管&quot;点&quot;（一个字形怎么绑概念），同构管&quot;网&quot;（多个记号怎么组合）——一个管单元，一个管结构。</li></ul></li><li><strong>表意亲和（ideographic affinity）——管&quot;读者走得顺不顺&quot;</strong>：它说的是<strong>使用者一端</strong>，不是汉字的属性，而是<strong>你与汉字的关系</strong>。前三者在语言系统里，这一条在人心里：你几十年走惯了&quot;看形→得义&quot;的直路。<ul><li>例：<code>转 1 2 3</code>——你不需要&quot;转→zhuǎn→turn→反转&quot;四步，一步就到。希腊字母使用者看到 <code>⌽</code> 没有这条路——⌽ 是空符号，他必须先背&quot;⌽=反转&quot;这个约定。</li><li>区分：字形即概念是&quot;汉字给了一条直路&quot;（客观存在）；表意亲和是&quot;你正好走惯了这条路&quot;（主观契合）。路在那里是一回事，你走得顺不顺是另一回事。</li></ul></li></ul><p class="art"><strong>对汉字使用者意味着什么：</strong></p><ul class="art"><li><strong>少一层负担（reduced cognitive load）</strong>：不用背 ⍋、⌽、⍴ 这些任意的符号 —— 读的是母语里含义早就知道的字。<ul><li>例：APL 的 <code>⌽</code>（反转）、<code>⍉</code>（转置）、<code>⍴</code>（重塑）是三个互不相关的图形，全靠硬记；汉字 BPL 是 <code>转</code>、<code>翻</code>、<code>形</code>——全是你说话写字天天用的字，读一遍就记住。</li></ul></li><li><strong>语义透明（semantic transparency）</strong>：汉字使用者读 BPL，一眼看懂意图；APL 的字形连老程序员都觉得晦涩。<ul><li>例：<code>⌽ 1 2 3</code> —— 不懂 APL 的人看着 ⌽ 完全猜不到要干什么；<code>转 1 2 3</code> —— &quot;转&quot;字写在脸上：把 1 2 3 转个方向 → <code>3 2 1</code>。意图一眼透明。</li></ul></li><li><strong>母语编程（native programming idiom）</strong>：这就是 Jeremy 说的 &quot;truly native Chinese programming idiom&quot;—— 不是把英文关键词翻译成中文的壳，是真正用中文的内核真身结构写程序。<ul><li>例：赋值不是把 <code>x = 5</code> 换个中文壳，而是中文自己的语法 <code>x是5</code>（&quot;x 是 5&quot;）；连注释都是母语：<code>注 这段是说明</code>，而不是 <code>⍝ This is a comment</code>。</li></ul></li><li><strong>自带记忆（mnemonic advantage）</strong>：字有词源、有来历，天然是记忆钩子（Jeremy 用 <a href="https://wenlin.com">wenlin.com</a> 把这些字的词源一个个查过）。<ul><li>例：<code>⍺</code>（alpha）配汉字 <code>甲</code>，<code>⍵</code>（omega）配 <code>乙</code>——&quot;甲乙丙丁&quot;的天干顺序你从小就会：alpha 是第一号、omega 是最后一号，天干正好也是&quot;甲&quot;起头。不用学希腊字母表。</li></ul></li><li><strong>代码如散文（code as prose）</strong>：对汉字读者，一行 BPL 像一句压缩过的自然语言；拉丁字母使用者却要学一整套外来符号词汇。<ul><li>例：<code>avg是加总除数</code> 读起来就是一句中文：&quot;平均值是加总除以个数&quot;；而 APL 的 <code>avg←+/÷≢</code> 在不懂的人眼里是一串天书。</li></ul></li></ul><p class="art"><strong>关键洞察（the key insight）</strong>：对中文使用者，大多数编程语言设的是<strong>双重抽象壁垒</strong>—— 先学英语，再学编程概念。而 BPL 的汉字模式，直接<strong>把第一道壁垒整个拆掉，而且概念与汉字对接</strong>：BPL 的汉字符号，就是你早已认识的那种文字里的概念本身。</p></div></div></section><section class="sec" id="c3"><div class="sec-line"><span class="sec-no">S03</span><span class="sec-name">三、让数学成为我的 hobby</span></div><div class="lane en"><div class="lane-hd"><span>English</span><button class="cb" data-lane="en">−</button></div><div class="lane-bd" data-lane="en"><div class="en-p"><p class="art">Why must I learn BPL? Because I&#x27;ve always carried one wish: <strong>to learn mathematics properly, from the ground up.</strong> Mathematics is the language of the universe—the great achievements of human civilization rest on it. Understand math, and you understand human science and progress; without it, much stays closed to you. That wish is my oldest motivation.</p></div><div class="en-p"><p class="art">BPL makes me a promise. First: <strong>learn math in Chinese.</strong> Chinese is BPL&#x27;s finest voice—and I speak it. No need to memorize a hundred arbitrary symbols; my cognitive load drops to zero. Second: <strong>Iverson wanted everyone to have this.</strong> He and school teachers wrote a complete curriculum—teaching math through BPL. His textbooks, my language, one path. It feels perfect.</p></div><div class="en-p"><p class="art">So my goal is clear: through BPL and his textbooks, express mathematical ideas in BPL freely—until BPL becomes a language inside me. Then mathematics becomes my <strong>hobby</strong>—like an instrument, tai chi, a sport you love: pick it up anytime, improvise, enjoy the process. Math once seemed unclimbable. Through BPL, it can be a lifelong joy—something that makes me happy, at ease, at play.</p></div><div class="en-p"><p class="art">Along the way, I&#x27;ll read Iverson&#x27;s papers and books carefully, and translate them into Chinese—so more Chinese speakers can benefit. But first, for myself: when I truly enjoy the journey and keep going, I believe the benefit will naturally reach others.</p></div></div></div><div class="lane zh"><div class="lane-hd"><span>中文</span><button class="cb" data-lane="zh">−</button></div><div class="lane-bd" data-lane="zh"><p class="art">我为什么非学 BPL 不可？因为我心里一直有个愿望：<strong>把数学从头、认真地学一遍</strong>。数学是宇宙的语言——人类文明那些辉煌的成就，几乎都建立在数学之上。懂数学，才能真正理解人类的科学与进步；不懂，很多事物你便无从真正理解。这个愿望，是我最原始的动力。</p><p class="art">BPL 给了我一个巨大的 promise。第一，<strong>用中文学数学</strong>——中文是 BPL 最好的表达方式，而我会中文。我不需要死记那 100 个符号，认知负担一下子降到零。第二，<strong>Iverson 也想让所有人都学会 BPL</strong>：他和学校的老师们合写了一整套数学教材，用 BPL 来教大家学数学。我正好可以捧起他的教材，跟着 BPL 学——这简直太完美了。</p><p class="art">所以我的目标很清楚：借助 BPL 和他的教材，把数学的概念用 BPL 自由地表达出来，让 BPL 成为我自己内心的一种语言。到那时，数学可以成为我的 <strong>hobby</strong>——像一件乐器、一套太极、一项你心爱的运动：随时可以拿出来玩，自由发挥，享受整个过程。数学原本高不可攀；因为 BPL，它成了能让我快乐、放松、轻松享受一生的爱好。</p><p class="art">这一路上，我会认真读 Iverson 的论文与书，也把它们译成中文，让更多汉字使用者从中受益。但首先，是为了我自己——当我享受这个过程、并持之以恒地学下去的时候，我相信这份收获自然会流向别人。</p></div></div></section></div>
+</div>
+<script>
+(function(){
+var toc = document.getElementById('toc'),
+    hdl = document.getElementById('toc-handle'),
+    scr = document.getElementById('toc-scrim');
+if (hdl && scr) {
+  hdl.addEventListener('click', function(){ toc.classList.toggle('open'); });
+  scr.addEventListener('click', function(){ toc.classList.remove('open'); });
+}
+})();
+/* v59 card 模式：中英对照 + 可折叠 lane（对齐全站） */
+function setMode(m){
+  var map = {en:'en', zh:'zh'};
+  document.querySelectorAll('.lane-bd').forEach(function(bd){
+    var want = (m === 'both') || bd.getAttribute('data-lane') === map[m];
+    bd.classList.toggle('collapsed', !want);
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.langbar button'), function(b){
+    b.classList.toggle('on', b.dataset.lang === m);
+  });
+  try{ localStorage.setItem('tot-lang', m); }catch(e){}
+}
+function laneFold(btn){
+  var lane = btn.closest('.lane');
+  if (!lane) return;
+  var bd = lane.querySelector('.lane-bd');
+  if (!bd) return;
+  var on = bd.classList.toggle('collapsed');
+  btn.textContent = on ? '+' : '−';
+}
+(function(){
+  document.querySelectorAll('.lane-hd').forEach(function(hd){
+    var btn = hd.querySelector('.cb');
+    if (btn) btn.addEventListener('click', function(e){ e.stopPropagation(); laneFold(btn); });
+    hd.addEventListener('click', function(){
+      var b = hd.querySelector('.cb');
+      if (b) laneFold(b);
+    });
+  });
+})();
+try{
+  var lm = localStorage.getItem('tot-lang');
+  if (lm === 'en' || lm === 'zh' || lm === 'both') setMode(lm);
+}catch(e){}
+/* v58 滚动高亮：监测 .sec 卡，高亮左侧目录链接，并让目录自滚动保持高亮项居中 */
+function spyActive(){
+  try{
+    var els = document.querySelectorAll('.sec:not(.status-hidden)');
+    if (!els.length) return;
+    var vh = window.innerHeight || 600;
+    var best = null, i, r;
+    for (i = 0; i < els.length; i++){
+      r = els[i].getBoundingClientRect();
+      if (r.top <= vh / 2 && r.bottom >= vh / 2){ best = els[i]; break; }
+    }
+    if (!best){
+      var bd = 1e12;
+      for (i = 0; i < els.length; i++){
+        r = els[i].getBoundingClientRect();
+        var d = Math.abs(r.top + r.height / 2 - vh / 2);
+        if (d < bd){ bd = d; best = els[i]; }
+      }
+    }
+    if (!best || !best.id) return;
+    var act = document.querySelectorAll('#toc a.toc-active');
+    for (var j = 0; j < act.length; j++) act[j].classList.remove('toc-active');
+    var links = document.querySelectorAll('#toc a[href="#' + best.id + '"]');
+    for (var k = 0; k < links.length; k++) links[k].classList.add('toc-active');
+    try{
+      var _tar2 = document.querySelector('#toc a.toc-active');
+      if (_tar2){
+        var _toc2 = document.getElementById('toc');
+        if (_toc2 && _toc2.scrollHeight > _toc2.clientHeight){
+          var _tr2 = _tar2.getBoundingClientRect();
+          var _vr2 = _toc2.getBoundingClientRect();
+          var _mid2 = _vr2.top + _vr2.height / 2;
+          var _tm2 = _tr2.top + _tr2.height / 2;
+          if (Math.abs(_tm2 - _mid2) > _vr2.height / 4){
+            _toc2.scrollTop += (_tm2 - _mid2);
+          }
+        }
+      }
+    }catch(e4){}
+  }catch(e){}
+}
+var _stT = null;
+window.addEventListener('scroll', function(){
+  clearTimeout(_stT);
+  _stT = setTimeout(spyActive, 120);
+});
+window.addEventListener('hashchange', function(){
+  try{
+    var id = location.hash.slice(1);
+    if (!id) return;
+    var el = document.getElementById(id);
+    if (!el) return;
+    setTimeout(function(){
+      var rr = el.getBoundingClientRect();
+      window.scrollTo(0, rr.top + window.scrollY + rr.height / 2 - (window.innerHeight || 600) / 2);
+      setTimeout(spyActive, 120);
+    }, 60);
+  }catch(e){}
+});
+window.addEventListener('load', function(){ setTimeout(spyActive, 80); });
+</script>
+<aside id="rail" aria-label="站点导航">
+  <div class="rail-inner">
+    <p class="rail-title">Pages · 站点页面</p>
+<a class="rail-btn" href="why_bpl_irresistable.html" data-file="why_bpl_irresistable.html"><span class="rb-title">为什么 BPL 如此特别</span><span class="rb-sub">Why BPL is irresistible to me · 思想介绍</span><span class="rb-now"></span></a>
+<a class="rail-btn" href="index.html" data-file="index.html"><span class="rb-title">Notation as a Tool of Thought</span><span class="rb-sub">Iverson 双语精读 · 131 口 bite</span><span class="rb-now"></span></a>
+<a class="rail-btn" href="arithmetic_book.html" data-file="arithmetic_book.html"><span class="rb-title">Arithmetic（Iverson 2002）</span><span class="rb-sub">书阅读模式 · 左侧章节导航 · 按需加载</span><span class="rb-now"></span></a>
+<a class="rail-btn" href="Summon_BPL_Operators.html" data-file="Summon_BPL_Operators.html"><span class="rb-title">Summon BPL Operators</span><span class="rb-sub">99 个运算符词典 · 中英对照 · 发音/示例</span><span class="rb-now"></span></a>
+<a class="rail-btn" href="BPL_Study_Sessions.html" data-file="BPL_Study_Sessions.html"><span class="rb-title">BPL Study Sessions</span><span class="rb-sub">学习会话合集 · 英/中/代码</span><span class="rb-now"></span></a>
+<a class="rail-btn" href="BPL_Drawing_And_Animation.html" data-file="BPL_Drawing_And_Animation.html"><span class="rb-title">BPL 画图与动画</span><span class="rb-sub">算法组合 · 画图动画 · 双语/代码</span><span class="rb-now"></span></a>  </div>
+</aside>
+<div id="rail-hot"></div>
+<div id="rail-handle">›</div>
+<div id="rail-scrim"></div>
+<script>
+(function(){
+var ITEMS = [{"file": "why_bpl_irresistable.html", "title": "为什么 BPL 如此特别", "sub": "Why BPL is irresistible to me · 思想介绍"}, {"file": "index.html", "title": "Notation as a Tool of Thought", "sub": "Iverson 双语精读 · 131 口 bite"}, {"file": "arithmetic_book.html", "title": "Arithmetic（Iverson 2002）", "sub": "书阅读模式 · 左侧章节导航 · 按需加载"}, {"file": "Summon_BPL_Operators.html", "title": "Summon BPL Operators", "sub": "99 个运算符词典 · 中英对照 · 发音/示例"}, {"file": "BPL_Study_Sessions.html", "title": "BPL Study Sessions", "sub": "学习会话合集 · 英/中/代码"}, {"file": "BPL_Drawing_And_Animation.html", "title": "BPL 画图与动画", "sub": "算法组合 · 画图动画 · 双语/代码"}];
+var rail = document.getElementById("rail"), handle = document.getElementById("rail-handle"),
+    hot = document.getElementById("rail-hot"), scrim = document.getElementById("rail-scrim");
+var timers = null;
+function openRail(){ if(timers){ clearTimeout(timers); timers = null; } rail.classList.add("open"); }
+function closeRail(){ timers = setTimeout(function(){ rail.classList.remove("open"); }, 600); }
+hot.addEventListener("mouseenter", openRail);
+rail.addEventListener("mouseenter", openRail);
+rail.addEventListener("mouseleave", closeRail);
+handle.addEventListener("click", function(){ if(rail.classList.contains("open")){ rail.classList.remove("open"); } else { openRail(); } });
+scrim.addEventListener("click", function(){ rail.classList.remove("open"); });
+if (window.self !== window.top) {
+  ["rail","toc","toc-handle","toc-scrim"].forEach(function(id){
+    var el = document.getElementById(id); if (el) el.style.display = "none";
+  });
+}
+document.querySelectorAll("#rail .rail-parent").forEach(function(a){
+  a.addEventListener("click", function(e){
+    e.preventDefault();
+    var g = a.closest(".rail-group");
+    if(g){ g.classList.toggle("open"); }
+  });
+});
+var now = decodeURIComponent(location.pathname.split("/").pop() || "index.html");
+document.querySelectorAll("#rail .rail-btn").forEach(function(a){
+  if(a.getAttribute("data-file") === now || (now === "" && a.getAttribute("data-file") === "index.html")){
+    a.classList.add("active");
+    a.querySelector(".rb-now").textContent = "· 当前页面 ·";
+    var g = a.closest(".rail-group");
+    if(g){ g.classList.add("open"); }
+  }
+});
+})();
+</script>
+
+<script>
+});
+</script>
+
+
+<script>
+/* 逐步执行 explain 自动初始化 */
+function injectExplain(rp){
+  if(rp.querySelector('.run-explain')) return;
+  var div = document.createElement('div');
+  div.className = 'run-explain';
+  div.innerHTML = '<div class="run-explain-head"><span class="label">逐步执行</span><label class="explain-switch"><input type="checkbox" class="explain-mode"><span class="slider"></span></label><span class="explain-mode-label">parse</span><button class="explain-btn" type="button">▶ 逐步运行</button><span class="explain-status"></span></div><textarea class="explain-editor" spellcheck="false" placeholder="粘贴要逐步执行的 BPL 代码…"></textarea><div class="explain-out"></div>';
+  rp.appendChild(div);
+  div.querySelector('.explain-btn').onclick = function(){ runExplain(div); };
+  var sw = div.querySelector('.explain-mode');
+  sw.onchange = function(){ div.querySelector('.explain-mode-label').textContent = sw.checked ? 'token' : 'parse'; };
+}
+function flatStatement(tree){
+  if(tree.kind === 'Statement') return tree.children;
+  for(var i = 0; i < (tree.children||[]).length; i++){
+    var r = flatStatement(tree.children[i]);
+    if(r) return r;
+  }
+  return null;
+}
+function simpleTokenize(code){
+  var toks = [], i = 0;
+  while(i < code.length){
+    var ch = code[i];
+    if(/\s/.test(ch)){ i++; continue; }
+    if(/[0-9.]/.test(ch)){
+      var j = i;
+      while(j < code.length && /[0-9.]/.test(code[j])) j++;
+      toks.push({start:i, end:j, text:code.slice(i,j)});
+      i = j; continue;
+    }
+    toks.push({start:i, end:i+1, text:ch});
+    i++;
+  }
+  return toks;
+}
+function getContextCode(div){
+  var rp = div.closest('.run-body, .run-para');
+  var ctx = '';
+  if(rp){ var ed = rp.querySelector('.run-editor'); if(ed && ed.value.trim()) ctx = ed.value.trim(); }
+  if(!ctx){
+    var sec = div.closest('section, .sec, .ch');
+    if(sec){
+      var codes = sec.querySelectorAll('code.lang-bpl, code.lang-bplzh');
+      var parts = [];
+      codes.forEach(function(c){ if(c.textContent.trim()) parts.push(c.textContent.trim()); });
+      if(parts.length) ctx = parts.join('\n');
+    }
+  }
+  ctx = ctx.replace(/^\s*%%bpl\s*[\r\n]+/, '').replace(/^\s*%%python\s*[\r\n]+/, '');
+  return ctx;
+}
+function runExplain(div){
+  var editor = div.querySelector('.explain-editor');
+  var out = div.querySelector('.explain-out');
+  var status = div.querySelector('.explain-status');
+  var mode = div.querySelector('.explain-mode').checked ? 'token' : 'parse';
+  var code = editor.value.trim();
+  out.innerHTML = '';
+  if(!code){ status.textContent = '请先粘贴代码'; return; }
+  var ctxCode = getContextCode(div);
+  if(mode === 'token'){ runSteps(div, code, simpleTokenize(code), /[\u4e00-\u9fff]/.test(code), ctxCode); return; }
+  var isHanzi = /[\u4e00-\u9fff]/.test(code);
+  fetch('/parse?code=' + encodeURIComponent(code)).then(function(r){ return r.json(); }).then(function(tree){
+    var nodes = flatStatement(tree);
+    if(!nodes || !nodes.length || nodes.every(function(n){ return n.kind === 'Error' || n.error; })) nodes = simpleTokenize(code);
+    runSteps(div, code, nodes, isHanzi, ctxCode);
+  }).catch(function(){ runSteps(div, code, simpleTokenize(code), isHanzi, ctxCode); });
+}
+function runSteps(div, code, nodes, isHanzi, ctxCode){
+  var out = div.querySelector('.explain-out');
+  div.querySelector('.explain-status').textContent = '逐步求值…';
+  getBPL().then(function(m){
+    var step = 0;
+    function runSlice(slice){
+      return new Promise(function(resolve){
+        var full = '';
+        if(ctxCode) full = ctxCode + '\n';
+        full += slice;
+        if(isHanzi && !/hanzi_aliases/.test(full)) full = '•prefs ["hanzi_aliases":$t] ⋄ ' + full;
+        var outs = [], done = false;
+        var tid = setTimeout(function(){ if(!done){done=true; resolve(null);} }, 1500);
+        try{
+          new m.Session().run(full, function(o){
+            var txt = o && o.data && o.data['text/plain'];
+            if(txt !== undefined && txt !== null) outs.push(String(txt));
+          });
+          if(!done){ done = true; clearTimeout(tid); resolve(outs.length ? String(outs[outs.length-1]).split('\n').pop() : ''); }
+        }catch(e){ if(!done){ done = true; clearTimeout(tid); resolve(null); } }
+      });
+    }
+    function next(i){
+      if(i < 0){ div.querySelector('.explain-status').textContent = '完成。'; out.classList.add('show'); return; }
+      var start = nodes[i].start;
+      var end = nodes[nodes.length - 1].end;
+      var slice = code.slice(start, end);
+      step++;
+      var row = document.createElement('div');
+      row.className = 'explain-step';
+      row.innerHTML = '<span class="n">#'+step+'</span><span class="src"></span><span class="res"></span>';
+      row.querySelector('.src').textContent = slice;
+      out.appendChild(row);
+      runSlice(slice).then(function(res){
+        if(res === null){ row.classList.add('skip'); row.querySelector('.res').textContent = '→ （跳过）'; }
+        else { row.querySelector('.res').textContent = '→ ' + (res || '∅'); }
+        setTimeout(function(){ next(i-1); }, 50);
+      });
+    }
+    out.classList.add('show');
+    next(nodes.length - 1);
+  }).catch(function(e){ div.querySelector('.explain-status').textContent = 'BPL 加载失败'; });
+}
+document.addEventListener('DOMContentLoaded', function(){
+  document.querySelectorAll('.run-body, .run-para').forEach(function(rp){ injectExplain(rp); });
+});
+</script>
+<script>
+/* Notation 代码搜索 */
+(function(){
+  var fab = document.createElement('div');
+  fab.className = 'nsearch-fab';
+  fab.innerHTML = '<input type="text" placeholder="自然语言搜代码…" class="nsearch-input"><button class="nsearch-btn">搜索</button>';
+  document.body.appendChild(fab);
+  var results = document.createElement('div');
+  results.className = 'nsearch-results';
+  document.body.appendChild(results);
+  var input = fab.querySelector('.nsearch-input');
+  var btn = fab.querySelector('.nsearch-btn');
+  function doSearch(){
+    var q = input.value.trim();
+    if(!q){ results.classList.remove('show'); return; }
+    results.innerHTML = '<div class="nsearch-title">搜索中…</div>';
+    results.classList.add('show');
+    fetch('/notation_search?query=' + encodeURIComponent(q))
+      .then(function(r){ return r.json(); })
+      .then(function(data){
+        var items = data.results || [];
+        if(!items.length){ results.innerHTML = '<div class="nsearch-empty">没找到相关代码</div>'; return; }
+        var html = '<div class="nsearch-title">找到 ' + items.length + ' 个相关代码</div>';
+        items.forEach(function(it){
+          var code = it.code.split('\n').slice(0,3).join('\n');
+          var link = it.file + (it.anchor ? '#' + it.anchor : '');
+          html += '<div class="nsearch-item" data-link="' + link + '"><div class="ctx">' + (it.context || it.page_title) + '</div><div class="code">' + code + '</div></div>';
+        });
+        var model = data.model || 'unknown';
+        var cost = data.cost || 0;
+        html += '<div class="nsearch-footer">共搜 ' + (data.total_blocks||0) + ' 个代码块 ｜ API ' + (data.api_calls||0) + ' 次 ｜ 耗时 ' + (data.elapsed_ms||0) + ' ms ｜ 模型：' + model + ' ｜ 费用：$' + cost.toFixed(5) + '</div>';
+        results.innerHTML = html;
+        results.querySelectorAll('.nsearch-item').forEach(function(el){
+          el.onclick = function(){ window.location.href = el.getAttribute('data-link'); };
+        });
+      })
+      .catch(function(e){ results.innerHTML = '<div class="nsearch-empty">搜索失败</div>'; });
+  }
+  btn.onclick = doSearch;
+  input.onkeydown = function(e){ if(e.key === 'Enter') doSearch(); };
+  document.addEventListener('click', function(e){
+    if(!fab.contains(e.target) && !results.contains(e.target)) results.classList.remove('show');
+  });
+})();
+</script>
+</body>
+</html>

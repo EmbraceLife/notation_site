@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%232c3e50'/%3E%3Ctext x='50' y='70' font-size='40' text-anchor='middle' fill='%23f7f4ea' font-family='serif'%3E%E2%84%B5%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="bpl_craft.css">
+<title>Arithmetic（K. E. Iverson 2002）— 第 1 章 Introduction · B. Integers · 英文原文 + 中文直译</title>
+<style>
+@font-face{font-family:'APL385 Unicode';src:url('fonts/apl385.ttf') format('truetype');}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue','PingFang SC','Microsoft YaHei',sans-serif;color:#222;font-size:17px;line-height:1.75}
+A:link{color:#0066cc;text-decoration:none}
+A:visited{color:#0066cc;text-decoration:none}
+A:hover{color:#ff0000;text-decoration:underline}
+pre,tt,code{font-family:'APL385 Unicode',Menlo,Consolas,monospace}
+pre{font-size:14px;line-height:1.5;background:#f7f7f2;border:1px solid #e2e2d8;padding:8px 10px;overflow-x:auto}
+code{background:#f2f2f2;padding:0 3px;border-radius:3px;font-size:0.92em}
+#layout{display:flex;height:100vh;overflow:hidden}
+#toc{width:24%;min-width:250px;max-width:360px;overflow-y:auto;background:#fafaf7;border-right:1px solid #ddd;padding:14px 12px 40px}
+#toc a{display:inline}
+#toc a.toc-active{color:#b4512a;font-weight:600;background:#f6efe0;text-decoration:none}
+#toc .toc-ch summary.toc-active{color:#b4512a;font-weight:700;background:#f6efe0}
+#toc .toc-ch { margin-bottom: 6px; }
+#toc summary { cursor: pointer; font-weight: 700; color: #2c3e50; padding: 6px 4px; list-style: none; font-size: 14px; line-height: 1.5; }
+#toc summary::-webkit-details-marker { display: none; }
+#toc summary::before { content: "▸ "; color: #b4512a; }
+#toc details[open] summary::before { content: "▾ "; }
+#toc .toc-secs { padding-left: 12px; border-left: 1px solid #e3dcc8; margin-left: 6px; }
+#toc .toc-sec { display: block; color: #5a6a7a; text-decoration: none; padding: 3px 4px; border-radius: 4px; font-size: 13px; line-height: 1.55; }
+#toc .toc-sec:hover { background: #f0ecdf; color: #2c3e50; }
+#toc .toc-sub { margin: 2px 0 2px 8px; }
+#toc .toc-sub > summary { cursor: pointer; font-weight: 600; color: #8a5a2a; padding: 3px 4px; list-style: none; font-size: 13px; line-height: 1.5; border-left: 2px solid #e3dcc8; }
+#toc .toc-sub > summary::-webkit-details-marker { display: none; }
+#toc .toc-sub > summary::before { content: "▸ "; color: #b4512a; }
+#toc .toc-sub[open] > summary::before { content: "▾ "; }
+#toc .toc-sub > summary:hover { background: #f0ecdf; }
+#toc .toc-sub > .toc-secs { padding-left: 14px; }
+#toc summary + .flash, .sec.flash { animation: tocFlash 1.2s ease; }
+@keyframes tocFlash { 0% { background: #f9e9c8; } 100% { background: transparent; } }
+#toc .toc-title{font-size:14px;text-align:center;margin-bottom:8px}
+#toc .toc-note{font-size:12px;color:#888;text-align:center;margin:0 0 10px}
+.toc-en{font-size:13px;line-height:1.6}
+#main{flex:1;overflow-y:auto;padding:0 36px 90px;max-width:1180px;margin:0 auto}
+.langbar{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid #e5e5e5;padding:10px 0;margin-bottom:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.langbar .lb-label{font-size:13px;color:#666}
+.langbar button{border:1px solid #bbb;background:#fff;border-radius:5px;padding:5px 16px;font-size:14px;cursor:pointer}
+.langbar button.on{background:#0066cc;color:#fff;border-color:#0066cc}
+.sec{border:1px solid #e5dfd0;border-radius:14px;margin:16px 0 22px;overflow:hidden;background:#fff;box-shadow:0 1px 4px rgba(60,50,20,.05);scroll-margin-top:96px}
+.sec-line{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding:12px 16px 8px;background:#faf8f1}
+.sec-no{font-size:12px;letter-spacing:.08em;color:#a3967a;font-weight:800}
+.sec-name{font-size:16.5px;font-weight:800;color:#3a3220}
+.lane{border-bottom:1px dashed #ece6d8}
+.lane:last-child{border-bottom:none}
+.lane-hd{display:flex;align-items:center;justify-content:space-between;padding:7px 16px;cursor:pointer;user-select:none}
+.lane-hd span{font-size:12px;letter-spacing:.08em;color:#8a8070;text-transform:uppercase;font-weight:700}
+.cb{border:1px solid #d8d2c0;background:#fff;border-radius:6px;width:26px;height:26px;font-size:15px;line-height:1;color:#7a7260;cursor:pointer}
+.cb:hover{border-color:#b8a66a;color:#8a7420}
+.lane-bd{padding:4px 16px 14px}
+.lane-bd.collapsed{display:none}
+.lane-bd p{margin:8px 0}
+.en-p{margin:8px 0;white-space:pre-wrap}
+.en-pre{background:#f7f7f2;border:1px solid #e2e2d8;padding:8px 10px;overflow-x:auto;font-size:13.5px;line-height:1.5;margin:8px 0}
+.en-table{margin:8px 0}
+.en-table table{width:100%;border-collapse:collapse}
+.en-table td,.en-table th{border:1px solid #e2e2d8;padding:4px 10px;text-align:left;font-size:13.5px}
+.en-table th{background:#f7f7f2}
+.en-table tt{font-family:'APL385 Unicode',Menlo,Consolas,monospace;white-space:pre-wrap}
+.fig-row{display:flex;gap:56px;flex-wrap:wrap;align-items:flex-start;margin:8px 0;padding:8px 10px;background:#f7f7f2;border:1px solid #e2e2d8}
+.fig{flex:none;margin:0}
+.fig figcaption{font-size:13px;color:#5a5a4f;margin-bottom:6px}
+.fig1 div,.fig2 div{line-height:1.4;white-space:nowrap;font-family:'APL385 Unicode',Menlo,Consolas,monospace}
+.fig2 div{display:flex;align-items:center}
+.fig2 .fr{margin-left:auto;padding-left:2.5em}
+.cn-pre{background:#eef2f8;border:1px solid #c9d6e8;padding:8px 10px;overflow-x:auto;font-size:14px;line-height:1.5;margin:8px 0}
+.bite-body p{margin:9px 0}
+p.li{margin:3px 0 3px 12px}
+p.h{font-weight:700;margin-top:12px}
+p.h3{font-weight:800;font-size:17.5px;margin-top:18px;color:#2c3e50;border-bottom:1px dashed #d8d2c0;padding-bottom:5px}
+.apl{font-family:'APL385 Unicode',Menlo,Consolas,monospace}
+pre.code{background:#eef2f8;border-color:#c9d6e8}
+.run-para{margin-top:12px;border-top:1px dashed #d8c9a8;padding-top:10px}
+.run-badges{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px}
+.badge{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12px}
+.badge-run{background:#e7f3e7;color:#1e7a34;border:1px solid #b8dcc0}
+.badge-hanzi{background:#fff4e0;color:#9a6a00;border:1px solid #ecd9a8}
+.badge-ver{background:#fdece3;color:#c95a1e;border:1px solid #f3c8a6}
+.run-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.run-lang{font-size:13px;padding:3px 8px;border:1px solid #c9b78f;border-radius:6px;background:#fff;cursor:pointer;color:#5a4a22}
+.run-btn{font-size:13px;padding:4px 16px;border:0;border-radius:6px;background:#b8863b;color:#fff;cursor:pointer;font-weight:700}
+.run-btn:hover{background:#a3752f}
+.run-status{font-size:12px;color:#8a7a55}
+.run-editor{width:100%;min-height:110px;box-sizing:border-box;font-family:"APL385 Unicode",Menlo,Consolas,monospace;font-size:14px;line-height:1.6;background:#fff;color:#222;border:1px solid #cdbb96;border-radius:8px;padding:10px;resize:vertical;white-space:pre}
+.run-editor:focus{outline:2px solid #e0a34a}
+.run-out{margin-top:8px;padding:10px 12px;background:#f4f7ee;border:1px solid #d3e0b8;border-radius:8px;font-family:Menlo,Consolas,monospace;font-size:14px;white-space:pre-wrap;color:#2c4720}
+.run-out.err{background:#fdf0ee;border-color:#e8c3ba;color:#8a2a1a}
+.run-out .rc-line{color:#7a6a4a}
+.run-out .ra-line{color:#1f6f3a;font-weight:600}
+#toc-handle, #toc-scrim { display: none; }
+@media (max-width: 1024px) {
+  #toc { position: fixed; left: 0; top: 0; bottom: 0; width: 320px; max-width: 86vw;
+    margin: 0; transform: translateX(-102%); transition: transform .3s ease;
+    z-index: 900; background: #faf8f2; box-shadow: 8px 0 28px rgba(0,0,0,.08); }
+  #toc.open { transform: translateX(0); }
+  #main { padding: 0 14px 90px; }
+  #toc-handle { display: flex; position: fixed; left: 0; top: 50%; transform: translateY(-50%);
+    z-index: 950; width: 20px; height: 64px; background: rgba(44,62,80,.82); color: #fff;
+    cursor: pointer; border-radius: 0 10px 10px 0; align-items: center; justify-content: center;
+    font-size: 13px; user-select: none; box-shadow: 2px 0 8px rgba(0,0,0,.12); }
+  #toc-handle:hover { background: #2c3e50; }
+  #toc-scrim { display: block; position: fixed; inset: 0; background: rgba(20,20,20,.25);
+    z-index: 895; opacity: 0; pointer-events: none; transition: opacity .3s; }
+}
+
+/* v51 掌握程度 filter */
+.card-filter{font-size:13px;padding:4px 10px;border:1px solid #bbb;border-radius:5px;background:#fff;cursor:pointer;color:#444;margin-left:8px}
+.sec-title{display:flex;align-items:center;gap:8px}
+.sec-status{margin-left:auto;font-size:12px;padding:3px 6px;border:1px solid #c9c3b2;border-radius:5px;background:#fff;cursor:pointer;color:#7a7260;max-width:118px;flex:none}
+.sec-status.st-easy{background:#e7f3e7;color:#1e7a34;border-color:#b8dcc0}
+.sec-status.st-hard{background:#fff4e0;color:#9a6a00;border-color:#ecd9a8}
+.sec-status.st-confusing{background:#fdf0ee;color:#8a2a1a;border-color:#e8c3ba}
+.sec-status.st-unknown{background:#f0f0f0;color:#666;border-color:#ccc}
+.sec.status-hidden{display:none!important}
+
+#rail { position: fixed; top: 0; right: 0; bottom: 0; width: 320px; max-width: 86vw;
+  background: #faf8f2; border-left: 1px solid #d8d2c4; box-shadow: -8px 0 28px rgba(0,0,0,.08);
+  transform: translateX(102%); transition: transform .3s ease; z-index: 900; overflow-y: auto; }
+#rail.open { transform: translateX(0); }
+#rail .rail-inner { padding: 22px 18px 40px; }
+#rail .rail-title { font-size: 13px; letter-spacing: .08em; color: #8a8070; text-transform: uppercase;
+  margin: 0 0 14px; border-bottom: 1px solid #e5dfd1; padding-bottom: 10px; }
+#rail .rail-btn { display: block; text-decoration: none; padding: 11px 12px; margin-bottom: 6px;
+  border-radius: 10px; border: 1px solid #e5dfd1; background: #fff; transition: all .15s; }
+#rail .rail-btn:hover { border-color: #b9a583; background: #fffdf7; }
+#rail .rail-btn.active { background: #2c3e50; border-color: #2c3e50; }
+#rail .rail-btn.active .rb-title { color: #fff; }
+#rail .rail-btn.active .rb-sub { color: #cfd8de; }
+#rail .rb-title { font-size: 15px; font-weight: 700; color: #2c3e50; display: block; }
+#rail .rb-sub { font-size: 11.5px; color: #9a927f; display: block; margin-top: 2px; }
+#rail .rb-now { font-size: 10.5px; color: #8a8070; display: block; margin-top: 3px; letter-spacing: .05em; }
+#rail .rail-btn.active .rb-now { color: #b8c6ce; }
+/* ---- 子菜单分组 ---- */
+#rail .rail-group { margin-bottom: 6px; }
+#rail .rail-group .rail-sub { display: none; margin: 2px 0 8px 18px; border-left: 2px solid #e5dfd1;
+  padding-left: 10px; }
+#rail .rail-group.open .rail-sub { display: block; }
+#rail .rail-group.open > .rail-btn.rail-parent { background: #2c3e50; border-color: #2c3e50; }
+#rail .rail-group.open > .rail-btn.rail-parent .rb-title { color: #fff; }
+#rail .rail-group.open > .rail-btn.rail-parent .rb-sub { color: #cfd8de; }
+#rail .rail-btn.rail-parent { cursor: pointer; }
+#rail .rb-caret { float: right; color: #a3967a; font-size: 12px; line-height: 1.4; margin-left: 6px;
+  transition: transform .15s; }
+#rail .rail-group.open > .rail-btn.rail-parent .rb-caret { color: #cfd8de; transform: rotate(90deg); }
+#rail .rail-btn.rail-child { padding: 5px 9px; margin-bottom: 3px; margin-left: 4px; }
+#rail .rail-btn.rail-child .rb-title { font-size: 12.5px; }
+#rail .rail-btn.rail-child .rb-sub { font-size: 10.5px; }
+#rail .rail-btn.rail-child .rb-now { display: none; }
+#rail .rail-group.open > .rail-btn.rail-parent .rb-now { color: #b8c6ce; }
+#rail-handle { position: fixed; top: 50%; right: 0; transform: translateY(-50%); z-index: 950;
+  width: 20px; height: 64px; background: rgba(44,62,80,.82); color: #fff; border-radius: 10px 0 0 10px;
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+  font-size: 13px; user-select: none; box-shadow: -2px 0 8px rgba(0,0,0,.12); }
+#rail-handle:hover { background: #2c3e50; }
+#rail-hot { position: fixed; top: 0; right: 0; bottom: 0; width: 9px; z-index: 890; }
+#rail-scrim { position: fixed; inset: 0; background: rgba(20,20,20,.25); z-index: 895;
+  opacity: 0; pointer-events: none; transition: opacity .3s; }
+#rail.open ~ #rail-scrim { opacity: 1; pointer-events: auto; }
+
+
+/* 逐步执行 explain 区域 */
+.run-explain{margin-top:10px;border-top:1px dashed #d8c9a8;padding-top:10px}
+.run-explain-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.run-explain-head .label{font-size:13px;color:#8a7a55;font-weight:700}
+.explain-btn{font-size:13px;padding:4px 14px;border:0;border-radius:6px;background:#6b8e4e;color:#fff;cursor:pointer;font-weight:700}
+.explain-btn:hover{background:#5a7a40}
+.explain-editor{width:100%;min-height:60px;box-sizing:border-box;font-family:"APL385 Unicode",Menlo,Consolas,monospace;font-size:14px;line-height:1.6;background:#fff;color:#222;border:1px solid #cdbb96;border-radius:8px;padding:8px 10px;resize:vertical;white-space:pre}
+.explain-editor:focus{outline:2px solid #9ab87a}
+.explain-status{font-size:12px;color:#8a7a55}
+.explain-step{display:flex;gap:8px;align-items:baseline;padding:4px 8px;border-bottom:1px dotted #e3d4ae;font-family:Menlo,Consolas,monospace;font-size:13px}
+.explain-step:last-child{border-bottom:0}
+.explain-step .n{color:#6b8e4e;width:22px;flex:none;font-size:11px}
+.explain-step .src{color:#5a4a22;flex:1;white-space:pre-wrap;word-break:break-all}
+.explain-step .res{color:#2a5a2a;white-space:pre-wrap;word-break:break-all}
+.explain-step.skip{opacity:.4}
+.explain-step.skip .res{color:#999}
+.explain-out{margin-top:6px;border:1px solid #d3e0b8;border-radius:8px;background:#f8faf4;padding:6px 0;display:none}
+.explain-out.show{display:block}
+.explain-switch{position:relative;display:inline-block;width:36px;height:20px;flex:none}
+.explain-switch input{opacity:0;width:0;height:0}
+.explain-switch .slider{position:absolute;cursor:pointer;inset:0;background:#ccc;border-radius:20px;transition:.2s}
+.explain-switch .slider:before{position:absolute;content:"";height:14px;width:14px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.2s}
+.explain-switch input:checked + .slider{background:#6b8e4e}
+.explain-switch input:checked + .slider:before{transform:translateX(16px)}
+.explain-mode-label{font-size:12px;color:#6b8e4e;font-weight:700;min-width:36px}
+
+
+/* Notation 代码搜索 */
+.nsearch-fab{position:fixed;top:12px;right:12px;z-index:9999;display:flex;align-items:center;gap:6px}
+.nsearch-fab input{width:220px;padding:6px 10px;border:1px solid #cdbb96;border-radius:18px;font-size:13px;background:#fff;color:#222;outline:none}
+.nsearch-fab input:focus{border-color:#6b8e4e;box-shadow:0 0 0 2px rgba(107,142,78,.2)}
+.nsearch-fab button{padding:6px 14px;border:0;border-radius:18px;background:#6b8e4e;color:#fff;font-size:13px;cursor:pointer;font-weight:700}
+.nsearch-fab button:hover{background:#5a7a40}
+.nsearch-results{position:fixed;top:48px;right:12px;width:420px;max-height:70vh;overflow-y:auto;background:#fff;border:1px solid #cdbb96;border-radius:10px;box-shadow:0 4px 20px rgba(0,0,0,.15);z-index:9999;display:none;padding:8px}
+.nsearch-results.show{display:block}
+.nsearch-results .nsearch-title{font-size:13px;font-weight:700;color:#8a7a55;padding:4px 8px;border-bottom:1px solid #eee}
+.nsearch-item{padding:8px;border-bottom:1px dotted #e3d4ae;cursor:pointer}
+.nsearch-item:hover{background:#f8faf4}
+.nsearch-item .ctx{font-size:12px;color:#6b8e4e;font-weight:700;margin-bottom:2px}
+.nsearch-item .code{font-family:Menlo,Consolas,monospace;font-size:12px;color:#5a4a22;white-space:pre-wrap;word-break:break-all;max-height:60px;overflow:hidden}
+.nsearch-item .file{font-size:11px;color:#999;margin-top:2px}
+.nsearch-empty{padding:16px;text-align:center;color:#999;font-size:13px}
+
+.nsearch-footer{padding:6px 8px;font-size:11px;color:#999;border-top:1px solid #eee;text-align:right}
+</style>
+</head>
+<body>
+<div id="toc-handle" aria-label="打开目录">‹</div>
+<div id="toc-scrim"></div>
+<div id="layout">
+  <div id="toc">
+    <div class="toc-title"><b>Arithmetic · 第 1 章 B</b><br>Kenneth E. Iverson · B. Integers</div>
+    <p class="toc-note">英文原文 + 中文直译 · 点击章节跳转</p>
+    <div class="toc-switch"><button onclick="toggleTocLang()">中文目录</button></div>
+    <div class="toc-en"><div style="margin:2px 0"><a href="#bite-1"><span style="color:#a3967a;font-size:12px">Bite 1</span> 第一章 引言 第二节 整数（Integers） （上一节我们认识了计数数</a></div>
+<div style="margin:2px 0"><a href="#bite-2"><span style="color:#a3967a;font-size:12px">Bite 2</span> 因为 7 是 6 的后继，所以我们也可以说，6 是 7 的前驱（pred</a></div>
+<div style="margin:2px 0"><a href="#bite-3"><span style="color:#a3967a;font-size:12px">Bite 3</span> 如果前驱运算（像后继一样）也能用在所有计数数上，那会很方便。但是，1 是</a></div>
+<div style="margin:2px 0"><a href="#bite-4"><span style="color:#a3967a;font-size:12px">Bite 4</span> 这个更大的数的集合叫做整数（integers），它包含零（0），也包含负</a></div>
+<div style="margin:2px 0"><a href="#bite-5"><span style="color:#a3967a;font-size:12px">Bite 5</span> 养成一个好习惯很有帮助：遇到新的专业术语，就去一本好词典里查一查；就算这</a></div>
+<div style="margin:2px 0"><a href="#bite-6"><span style="color:#a3967a;font-size:12px">Bite 6</span> 同样地，第一节用到的 infinite（无穷）这个词，你会发现它的意思是</a></div>
+<div style="margin:2px 0"><a href="#bite-7"><span style="color:#a3967a;font-size:12px">Bite 7</span> 第二节读完了，现在把它收拢成几句最重要的话。 **这一节在做什么（一句话</a></div></div>
+  </div>
+  <div id="main">
+    <div class="langbar">
+      <span class="lb-label">语言：</span>
+      <button data-lang="en" onclick="setMode('en')">只看英文</button>
+      <button data-lang="zh" onclick="setMode('zh')">只看中文</button>
+      <button data-lang="both" onclick="setMode('both')">中英对照</button>
+      <button data-lang="code" onclick="setMode('code')">只看代码</button>
+      <span class="lb-label" style="margin-left:10px">7 口 Bite · B. Integers · 代码为 BPL/汉字/Python · 含第二节小结</span>
+    </div>
+    <section class="sec" id="bite-1">
+<div class="sec-line"><span class="sec-no">Bite 1</span><span class="sec-name">Arithmetic · Ch1 SecB</span></div>
+<div class="lane en"><div class="lane-hd"><span>English</span><button class="cb" data-lane="en">−</button></div><div class="lane-bd" data-lane="en"><div class="en-p">Introduction B. Integers</div></div></div>
+<div class="lane zh"><div class="lane-hd"><span>中文</span><button class="cb" data-lane="zh">−</button></div><div class="lane-bd" data-lane="zh"><p>第一章 引言</p>
+<p>第二节 整数（Integers）</p>
+<p>（上一节我们认识了计数数 1、2、3……这一节把数的小世界扩大。integers 就是整数：…… ¯3 ¯2 ¯1 0 1 2 3……（BPL 里负数用负号 ¯；书里 J 写 _1 那种下划线），这个词本身怎么来的，Bite 6 会讲到。）</p></div></div>
+</section>
+<section class="sec" id="bite-2">
+<div class="sec-line"><span class="sec-no">Bite 2</span><span class="sec-name">Arithmetic · Ch1 SecB</span></div>
+<div class="lane en"><div class="lane-hd"><span>English</span><button class="cb" data-lane="en">−</button></div><div class="lane-bd" data-lane="en"><div class="en-p">Since 7 is the successor of 6, we may also say that 6 is the predecessor of 7, and introduce a predecessor operation denoted by &lt;: . For example:</div></div></div>
+<div class="lane zh"><div class="lane-hd"><span>中文</span><button class="cb" data-lane="zh">−</button></div><div class="lane-bd" data-lane="zh"><p>因为 7 是 6 的后继，所以我们也可以说，6 是 7 的前驱（predecessor），并且引入一个前驱运算，用记号 ≤ 表示（汉字写“退”；书里的原记号是 &lt;:）。例如：</p>
+<p>（&quot;前驱&quot;就是&quot;往回走一步&quot;：6 的后继是 7，那么反过来，7 的前驱就是 6。</p>
+<p>记号 ≤ 读作“前驱”（汉字“退”）：≤ 提醒你“下一个比当前小 1”。书里原来的记号是 &lt;:。</p>
+<p>看电脑的回答：问 ≤ 3 5 7 9 11（退 3 5 7 9 11），它答 2 4 6 8 10，每个都减 1；问 ≥ 2 4 6 8 10（进 2 4 6 8 10），它答 3 5 7 9 11，每个都加 1。</p>
+<p>&gt; 和 &lt; 正好是一对方向相反的箭头，一去一回。）</p></div></div>
+<div class="lane code"><div class="lane-hd"><span>代码 · BPL / 汉字 / Python</span><button class="cb" data-lane="code">−</button></div><div class="lane-bd" data-lane="code"><pre class="code">%%bpl
+≤ 3 5 7 9 11   ⍝ 前驱（decrement，书里写作 &lt;:）→ 2 4 6 8 10
+≥ 2 4 6 8 10   ⍝ 后继（increment，书里写作 &gt;:）→ 3 5 7 9 11</pre>
+<pre class="code">%%bpl
+退 3 5 7 9 11  ⍝ 退（前驱 decrement，BPL 汉字版）→ 2 4 6 8 10
+进 2 4 6 8 10  ⍝ 进（后继 increment）→ 3 5 7 9 11</pre>
+<pre class="code"># 用 Python 表达&quot;整列都减 1 / 都加 1&quot;的大概意思：
+print([x - 1 for x in [3,5,7,9,11]])  # 前驱 → 2 4 6 8 10
+print([x + 1 for x in [2,4,6,8,10]])  # 后继 → 3 5 7 9 11</pre><div class="run-para"><div class="run-head"><select class="run-lang" onchange="loadCode(this)" title="选择运行语言"><option value="bpl">BPL</option><option value="bplzh">BPL汉字</option><option value="py">Python</option></select><button class="run-btn" onclick="runCode(this)">▶ 运行</button><span class="run-status"></span></div><textarea class="run-editor" spellcheck="false" placeholder="在这里粘贴或修改代码，然后点“运行”…">%%bpl
+≤ 3 5 7 9 11   ⍝ 前驱（decrement，书里写作 &lt;:）→ 2 4 6 8 10
+≥ 2 4 6 8 10   ⍝ 后继（increment，书里写作 &gt;:）→ 3 5 7 9 11</textarea><div class="run-badges" hidden></div><div class="run-out" hidden></div></div></div></div>
+</section>
+<section class="sec" id="bite-3">
+<div class="sec-line"><span class="sec-no">Bite 3</span><span class="sec-name">Arithmetic · Ch1 SecB</span></div>
+<div class="lane en"><div class="lane-hd"><span>English</span><button class="cb" data-lane="en">−</button></div><div class="lane-bd" data-lane="en"><div class="en-p">It would be convenient if the predecessor (like the successor) applied to all counting numbers, but since 1 is the first counting number, its predecessor cannot be a counting number. We therefore introduce a wider class of numbers, in which every member has a predecessor as well as a successor. Thus:</div></div></div>
+<div class="lane zh"><div class="lane-hd"><span>中文</span><button class="cb" data-lane="zh">−</button></div><div class="lane-bd" data-lane="zh"><p>如果前驱运算（像后继一样）也能用在所有计数数上，那会很方便。但是，1 是第一个计数数，它的前驱不可能还是计数数。所以我们引入一个更大的数的集合，在这个集合里，每一个成员都既有前驱又有后继。于是：</p>
+<p>（这就是第一节三个问题里第二个问题的答案：在 1 之前还有别的数吗？有！</p>
+<p>看电脑的对话：问 ≤ 1（退 1），它答 0；问 ≤ 0（退 0），它答 ¯1；问 ≤ ¯1（退 ¯1），它答 ¯2……</p>
+<p>注意：BPL 里负数写成 ¯1（负号横杠加 1），不是减号 -1；书里 J 语言写 _1（下划线）。</p>
+<p>就这样一步一步往回走，现在每个数都有前驱了。）</p></div></div>
+<div class="lane code"><div class="lane-hd"><span>代码 · BPL / 汉字 / Python</span><button class="cb" data-lane="code">−</button></div><div class="lane-bd" data-lane="code"><pre class="code">%%bpl
+≤ 1    ⍝ 前驱 → 0
+≤ 0    ⍝ → ¯1（负一）
+≤ ¯1   ⍝ → ¯2（负二）</pre>
+<pre class="code">%%bpl
+退 1    ⍝ 退（前驱）→ 0
+退 0    ⍝ → ¯1
+退 ¯1   ⍝ → ¯2</pre>
+<pre class="code"># 用 Python 表达&quot;前驱（减 1）&quot;：
+print(1 - 1)     # → 0
+print(0 - 1)     # → -1
+print(-1 - 1)    # → -2</pre><div class="run-para"><div class="run-head"><select class="run-lang" onchange="loadCode(this)" title="选择运行语言"><option value="bpl">BPL</option><option value="bplzh">BPL汉字</option><option value="py">Python</option></select><button class="run-btn" onclick="runCode(this)">▶ 运行</button><span class="run-status"></span></div><textarea class="run-editor" spellcheck="false" placeholder="在这里粘贴或修改代码，然后点“运行”…">%%bpl
+≤ 1    ⍝ 前驱 → 0
+≤ 0    ⍝ → ¯1（负一）
+≤ ¯1   ⍝ → ¯2（负二）</textarea><div class="run-badges" hidden></div><div class="run-out" hidden></div></div></div></div>
+</section>
+<section class="sec" id="bite-4">
+<div class="sec-line"><span class="sec-no">Bite 4</span><span class="sec-name">Arithmetic · Ch1 SecB</span></div>
+<div class="lane en"><div class="lane-hd"><span>English</span><button class="cb" data-lane="en">−</button></div><div class="lane-bd" data-lane="en"><div class="en-p">This wider class of numbers is called the integers, and includes zero (0), as well as negative numbers (_1 _2 _3 etc.).</div></div></div>
+<div class="lane zh"><div class="lane-hd"><span>中文</span><button class="cb" data-lane="zh">−</button></div><div class="lane-bd" data-lane="zh"><p>这个更大的数的集合叫做整数（integers），它包含零（0），也包含负数（¯1、¯2、¯3 等等）。</p>
+<p>（计数数 1、2、3……只是整数的一小部分。现在整条数轴：…… ¯3 ¯2 ¯1 0 1 2 3……，每个数既有前驱又有后继，再也没有缺口了。注意&quot;整数&quot;不只是&quot;正数和 0&quot;，还包括往左走的负方向。）</p></div></div>
+</section>
+<section class="sec" id="bite-5">
+<div class="sec-line"><span class="sec-no">Bite 5</span><span class="sec-name">Arithmetic · Ch1 SecB</span></div>
+<div class="lane en"><div class="lane-hd"><span>English</span><button class="cb" data-lane="en">−</button></div><div class="lane-bd" data-lane="en"><div class="en-p">It is helpful to form the habit of looking up any new technical term in a good dictionary; even if the term is already familiar, its etymology often provides useful insight. For example, in the American Heritage Dictionary (a dictionary to be recommended because of its method of treating etymology) the definition of integer refers to the Indo-European root tag that means &quot;to touch; handle&quot;. This with the prefix in- (meaning not) implies that an integer is untouched, or whole; in contrast to one that is &quot;fractured&quot;, like one of the fractions one-half, one-quarter, etc.</div></div></div>
+<div class="lane zh"><div class="lane-hd"><span>中文</span><button class="cb" data-lane="zh">−</button></div><div class="lane-bd" data-lane="zh"><p>养成一个好习惯很有帮助：遇到新的专业术语，就去一本好词典里查一查；就算这个词你已经认识，它的词源（etymology）也常常能带来有用的启发。比如，在《美国传统词典》（American Heritage Dictionary，一本值得推荐的词典，因为它处理词源的方法很好）里，integer（整数）这个词的解释追溯到印欧语词根 tag，意思是&quot;接触、触碰&quot;。再加上前缀 in-（意思是&quot;不&quot;），就得出：integer 是&quot;没有被触碰过的&quot;，也就是&quot;完整的&quot;；正好和&quot;被切开&quot;的东西相对——就像二分之一、四分之一这些分数（fraction），它们是被&quot;切&quot;开的一块。</p>
+<p>（词源小故事：integer = in（不）+ tag（触碰）＝没被碰过＝完整。</p>
+<p>分数 fraction 和&quot;破碎 fragment&quot;是亲戚。</p>
+<p>中文也一样：整＝完整；分＝分开。所以&quot;整数&quot;是&quot;完整没切开的数&quot;，分数是&quot;被切开的一块&quot;。）</p></div></div>
+</section>
+<section class="sec" id="bite-6">
+<div class="sec-line"><span class="sec-no">Bite 6</span><span class="sec-name">Arithmetic · Ch1 SecB</span></div>
+<div class="lane en"><div class="lane-hd"><span>English</span><button class="cb" data-lane="en">−</button></div><div class="lane-bd" data-lane="en"><div class="en-p">Similarly, the word infinite introduced in Section A will be found to mean not (in) finite, or without finish.</div></div></div>
+<div class="lane zh"><div class="lane-hd"><span>中文</span><button class="cb" data-lane="zh">−</button></div><div class="lane-bd" data-lane="zh"><p>同样地，第一节用到的 infinite（无穷）这个词，你会发现它的意思是&quot;不（in）有限（finite）&quot;，或者说是&quot;没有终点（without finish）&quot;。</p>
+<p>（finite 是&quot;有限的、有尽头的&quot;，加上否定前缀 in- 就变成 infinite&quot;无限的、没有尽头的&quot;。和 integer 一样，这两个词都是 in- 前缀造出来的：in-touched 完整没碰过、in-finite 没有终点。第一节说计数数向右永远走不完——那就是 infinite 的意思。）</p></div></div>
+</section>
+<section class="sec" id="bite-7">
+<div class="sec-line"><span class="sec-no">Bite 7</span><span class="sec-name">第二节 小结</span></div>
+<div class="lane zh"><div class="lane-hd"><span>中文</span><button class="cb" data-lane="zh">−</button></div><div class="lane-bd" data-lane="zh"><p>第二节读完了，现在把它收拢成几句最重要的话。</p>
+<p><strong>这一节在做什么（一句话）</strong></p>
+<p>第一节把计数数讲清楚了：从 1 开始，一步一个后继，向右无穷延伸。这一节回答剩下那个问题：<strong>&quot;在 1 之前还有别的数吗？&quot;</strong> 答案是：把数的小世界扩大成整数——让每个数都有前驱，数轴向左也不再缺一段。</p>
+<p><strong>第二个问题的答案：0 和负数</strong></p>
+<p>为了让&quot;前驱&quot;（往回走一步）像&quot;后继&quot;一样用在每个数上，我们把 1 的前驱请进来：0 是 1 的前驱，¯1 是 0 的前驱，¯2 是 ¯1 的前驱……一路往前，数轴向左无限延伸。注意：BPL 里负数写成 ¯1（负号横杠）；书里 J 写 _1（下划线）。</p>
+<p><strong>前驱运算 ≤（读作“前驱”，汉字“退”）</strong></p>
+<p>和后继 ≥ 是一对方向相反的箭头：≥ 问“下一个（加 1）”，≤ 问“上一个（减 1）”。</p>
+<p>电脑里问 ≤ 3 5 7 9 11（退 3 5 7 9 11），回答 2 4 6 8 10；问 ≥ 2 4 6 8 10（进 2 4 6 8 10），回答 3 5 7 9 11——一去一回，正好是互为相反的运算。</p>
+<p><strong>整数这个词的来历（词源）</strong></p>
+<p>查《美国传统词典》：integer 追溯到印欧语词根 tag（接触、触碰），加否定前缀 in-（不），意思是&quot;没有被触碰过的&quot;＝&quot;完整的&quot;。正好和&quot;被切开&quot;的分数相对：二分之一、四分之一是被切开的块。词源往往藏着概念的真意：<strong>整数是完整的一整个，分数是被切开的一块。</strong></p>
+<p><strong>infinite 的秘密</strong></p>
+<p>第一节的 infinite（无穷）也是同一招：in（不）+ finite（有限）＝&quot;不有限&quot;＝没有终点。计数数向右没有终点，整数向左也没有终点——两边都望不到头。</p>
+<p><strong>一句话记住这一节</strong></p>
+<p><strong>计数数只有&quot;下一个&quot;，没有&quot;上一个&quot;；把 0 和负数请进来组成整数，从此每个数既有前驱又有后继，数轴两端都望不到头。</strong></p></div></div>
+<div class="lane code"><div class="lane-hd"><span>代码 · BPL / 汉字 / Python</span><button class="cb" data-lane="code">−</button></div><div class="lane-bd" data-lane="code"><pre class="code">%%bpl
+≤ 3            ⍝ 前驱（decrement，书里写作 &lt;:）→ 2
+≤ 999          ⍝ → 998
+≤ 5 7 9 11 13  ⍝ 整列一起算 → 4 6 8 10 12</pre>
+<pre class="code">%%bpl
+退 3            ⍝ 退（前驱 decrement，BPL 汉字版）→ 2
+退 999          ⍝ → 998
+退 5 7 9 11 13  ⍝ 整列 → 4 6 8 10 12</pre>
+<pre class="code"># 用 Python 表达&quot;前驱（减 1）&quot;的大概意思：
+print(3 - 1)                        # 3 的前驱 → 2
+print(999 - 1)                      # 999 的前驱 → 998
+print([x - 1 for x in [5,7,9,11,13]])  # 整列 → 4 6 8 10 12</pre><div class="run-para"><div class="run-head"><select class="run-lang" onchange="loadCode(this)" title="选择运行语言"><option value="bpl">BPL</option><option value="bplzh">BPL汉字</option><option value="py">Python</option></select><button class="run-btn" onclick="runCode(this)">▶ 运行</button><span class="run-status"></span></div><textarea class="run-editor" spellcheck="false" placeholder="在这里粘贴或修改代码，然后点“运行”…">%%bpl
+≤ 3            ⍝ 前驱（decrement，书里写作 &lt;:）→ 2
+≤ 999          ⍝ → 998
+≤ 5 7 9 11 13  ⍝ 整列一起算 → 4 6 8 10 12</textarea><div class="run-badges" hidden></div><div class="run-out" hidden></div></div></div></div>
+</section>
+  </div>
+</div>
+<script>
+function laneFold(btn){
+  var hd = btn.closest('.lane-hd');
+  var bd = hd && hd.nextElementSibling;
+  if(!bd){ return; }
+  var collapsed = bd.classList.toggle('collapsed');
+  btn.textContent = collapsed ? '+' : '-';
+}
+function setMode(m){
+  var map = {en:'en', zh:'zh', code:'code'};
+  document.querySelectorAll('.lane-bd').forEach(function(bd){
+    var ln = bd.getAttribute('data-lane');
+    var want;
+    if (m === 'both') want = true;
+    else if (m === 'zh') want = (ln === 'zh' || ln === 'kids');
+    else if (m === 'kids') want = (ln === 'kids');
+    else want = (ln === map[m]);
+    bd.classList.toggle('collapsed', !want);
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.langbar button'), function(b){
+    b.classList.toggle('on', b.dataset.lang === m);
+  });
+  try{ localStorage.setItem('tot-lang', m); }catch(e){}
+  persistView();
+}
+document.addEventListener('DOMContentLoaded', function(){
+  document.querySelectorAll('.lane-hd').forEach(function(hd){
+    var btn = hd.querySelector('.cb');
+    if(btn){ btn.addEventListener('click', function(e){ e.stopPropagation(); laneFold(btn); }); }
+    hd.addEventListener('click', function(){
+      var b = hd.querySelector('.cb');
+      if(b){ laneFold(b); }
+    });
+  });
+});
+function getScrollTop(){
+  var m = document.getElementById('main');
+  return m ? m.scrollTop : window.scrollY;
+}
+function setScrollTop(y){
+  var m = document.getElementById('main');
+  if(m){ m.scrollTop = y; } else { window.scrollTo(0, y); }
+}
+var pageName = location.href.split('/').pop().split('#')[0];
+function persistView(){
+  try{
+    var b = document.querySelector('.langbar button.on');
+    localStorage.setItem('tot-view-' + pageName, JSON.stringify({
+      mode: b ? b.getAttribute('data-lang') : 'both',
+      scrollY: getScrollTop()
+    }));
+  }catch(e){}
+}
+function spyActive(){
+  try{
+    var secs = document.querySelectorAll('.sec:not(.status-hidden)');
+    if (!secs.length) return;
+    var vh = window.innerHeight || 600;
+    var best = null, bd = 1e12, i, r, d;
+    for (i = 0; i < secs.length; i++){
+      r = secs[i].getBoundingClientRect();
+      if (r.height <= 0) continue;
+      d = Math.abs(r.top + r.height / 2 - vh / 2);
+      if (d < bd){ bd = d; best = secs[i]; }
+    }
+    if (!best || !best.id) return;
+    var act = document.querySelectorAll('#toc a.toc-active, #toc summary.toc-active');
+    for (var j = 0; j < act.length; j++) act[j].classList.remove('toc-active');
+    var links = document.querySelectorAll('#toc a[href="#' + best.id + '"]');
+    for (var k = 0; k < links.length; k++) links[k].classList.add('toc-active');
+    /* v56 章标题卡 fallback：TOC 里章标题是 details summary（无 a 链接），同样高亮 */
+    if (!links.length){
+      var _sm2 = document.querySelector('#toc details.toc-ch[data-open="' + best.id + '"] summary');
+      if (_sm2) _sm2.classList.add('toc-active');
+    }
+    if (typeof navRecord === 'function') navRecord(navPg(), best.id);
+    /* v56 自动展开所在章节（details 树，互斥）：滑到未打开章节的内容时，自动打开它并关闭其他章节 */
+    try{
+      var _lk = document.querySelectorAll('#toc a[href="#' + best.id + '"]');
+      var _dd = null;
+      for (var _q = 0; _q < _lk.length; _q++){
+        var _c = _lk[_q].closest ? _lk[_q].closest('.toc-ch') : null;
+        if (_c){ _dd = _c; break; }
+      }
+      if (!_dd){
+        var _dt = document.querySelector('#toc details.toc-ch[data-open="' + best.id + '"]');
+        if (_dt) _dd = _dt;
+      }
+      if (_dd){
+        var _need = !_dd.open;
+        var _chs = document.querySelectorAll('#toc .toc-ch');
+        for (var _q2 = 0; _q2 < _chs.length; _q2++){
+          if (_chs[_q2] !== _dd && _chs[_q2].open) _chs[_q2].open = false;
+        }
+        if (_need) _dd.open = true;
+      }
+    }catch(e2){}
+    /* v63 自动展开所在小节（toc-sub，同章互斥）：高亮链接在收起的小节内时，展开它并收起同章其他小节 */
+    try{
+      var _s2 = null;
+      for (var _q3 = 0; _q3 < _lk.length; _q3++){
+        var _c3 = _lk[_q3].closest ? _lk[_q3].closest('.toc-sub') : null;
+        if (_c3){ _s2 = _c3; break; }
+      }
+      if (_s2){
+        var _need2 = !_s2.open;
+        var _par2 = _s2.parentElement;
+        if (_par2){
+          var _subs = _par2.querySelectorAll('.toc-sub');
+          for (var _q4 = 0; _q4 < _subs.length; _q4++){
+            if (_subs[_q4] !== _s2 && _subs[_q4].open) _subs[_q4].open = false;
+          }
+        }
+        if (_need2) _s2.open = true;
+      }
+    }catch(e5){}
+    /* v56 书壳 iframe 场景：把当前中心卡汇报给父页（file:// 下 iframe 跨源，父页无法读 contentWindow） */
+    try{
+      if (window.self !== window.top && window.parent && window.parent.postMessage){
+        window.parent.postMessage({t: 'arith-spy', id: best.id, p: navPg()}, '*');
+      }
+    }catch(e3){}
+    /* v57 目录自滚动：高亮项出目录可视区时，把目录容器滚到让高亮项居中（目录是独立滚动容器，不碰外层内容） */
+    try{
+      var _tar2 = document.querySelector('#toc a.toc-active, #toc summary.toc-active');
+      if (_tar2){
+        var _toc2 = document.getElementById('toc');
+        if (_toc2 && _toc2.scrollHeight > _toc2.clientHeight){
+          var _tr2 = _tar2.getBoundingClientRect();
+          var _vr2 = _toc2.getBoundingClientRect();
+          var _mid2 = _vr2.top + _vr2.height / 2;
+          var _tm2 = _tr2.top + _tr2.height / 2;
+          if (Math.abs(_tm2 - _mid2) > _vr2.height / 4){
+            _toc2.scrollTo({top: _toc2.scrollTop + (_tm2 - _mid2), behavior: 'smooth'});
+          }
+        }
+      }
+    }catch(e4){}
+  }catch(e){}
+}
+var _stT = null;
+var _scEl = document.getElementById('main') || window;
+_scEl.addEventListener('scroll', function(){
+  if(_stT){ clearTimeout(_stT); }
+  _stT = setTimeout(function(){ persistView(); spyActive(); }, 400);
+}, {passive: true});
+window.addEventListener('pagehide', persistView);
+document.addEventListener('visibilitychange', function(){
+  if(document.visibilityState === 'hidden'){ persistView(); }
+});
+var BPL_URL = 'https://cdn.jsdelivr.net/npm/basedpl@0.1.75/basedpl_wasm.js';
+var PY_VER = 'v0.27.2';
+var PY_URL = 'https://cdn.jsdelivr.net/pyodide/' + PY_VER + '/full/pyodide.mjs';
+var PY_INDEX = 'https://cdn.jsdelivr.net/pyodide/' + PY_VER + '/full/';
+var bplMod = null, pyInst = null, pyBusy = false, pyOutBuf = '';
+function detectLang(t){
+  var core = t.replace(/⍝.*$/gm, '');
+  if(/def\s+\w+\s*\(|print\s*\(|import\s+\w+|range\s*\(|for\s+\w+\s+in|if\s+.*:/m.test(t)) return 'py';
+  if(/[一-鿿]/.test(core)) return 'bplzh';
+  return 'bpl';
+}
+function codeTexts(rp){
+  var body = rp.closest('.lane.code').querySelector('.lane-bd');
+  var pres = body.querySelectorAll('pre.code');
+  var t = [];
+  for(var i = 0; i < pres.length; i++){ t.push(pres[i].textContent); }
+  return t;
+}
+function langOf(v){ return String(v).split(':')[0]; }
+function fillEditor(rp, value){
+  var ts = codeTexts(rp), lang = langOf(value), k = Number(String(value).split(':')[1] || 1);
+  var n = 0, txt = '', i;
+  for(i = 0; i < ts.length; i++){
+    if(detectLang(ts[i]) === lang){
+      n++;
+      if(n === k){ txt = ts[i]; break; }
+    }
+  }
+  if(!txt){ txt = lang === 'py' ? (ts[ts.length - 1] || '') : (ts[0] || ''); }
+  rp.querySelector('.run-editor').value = (txt === undefined || txt === null) ? '' : txt;
+}
+function loadCode(sel){ fillEditor(sel.closest('.run-para'), sel.value); }
+function setStatus(rp, s){ rp.querySelector('.run-status').textContent = s || ''; }
+function escHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function showOut(rp, txt, cls, asHtml){
+  var o = rp.querySelector('.run-out');
+  if(asHtml){ o.innerHTML = txt; } else { o.textContent = txt; }
+  o.className = 'run-out' + (cls ? ' ' + cls : '');
+  o.hidden = false;
+}
+/* 代码与答案交错打印：代码行 > 前缀，答案行 ← 前缀，逐行配对（min 行数），
+   多余代码行/答案行各自续在末尾。%% 开头的控制行与空行不参与配对。 */
+function lineHasOutput(t){
+  /* 一行是否会产生可显示的输出：赋值/解构赋值（← / 是 / =）本身不输出，只显示代码行。
+     Python：缩进行属于上方代码块、块起始行（def/if/for… 以冒号结尾）也无独立输出。
+     行内顶层 ⋄ 分隔多语句时，看最后一个语句是否为赋值。
+     v99：支持列表解构赋值 [a b] ← 3 4 / [a b] 是 3 4 / (a b) = 3 4——左边是 [ ] 或 ( ) 列表同样不输出。 */
+  if (/^[ 	]/.test(String(t))) return false;
+  t = String(t).trim();
+  if (!t || /^%%/.test(t) || /^•prefs/.test(t)) return false;
+  if (/^(def|class|if|elif|else|for|while|try|except|finally|with)\b.*:\s*$/.test(t)) return false;
+  var depth = 0, lastTopSep = -1;
+  for (var i = 0; i < t.length; i++){
+    var c = t.charAt(i);
+    if (c === '"' || c === "'"){ var q = c; i++; while (i < t.length && t.charAt(i) !== q) i++; continue; }
+    if (c === '(' || c === '[' || c === '{') depth++;
+    else if (c === ')' || c === ']' || c === '}') depth--;
+    else if (depth === 0 && c === '⋄') lastTopSep = i;
+  }
+  var stmt = lastTopSep >= 0 ? t.slice(lastTopSep + 1) : t;
+  stmt = stmt.trim();
+  if (!stmt) return false;
+  var ID = '[A-Za-zα-ω⍺⍵⍶⍹_一-鿿][A-Za-z0-9α-ω⍺⍵⍶⍹_一-鿿]*';
+  var ASGN = '(←|是|=)';
+  /* 单标识符赋值：a ← 3 / a 是 3 / a = 3（a == b 是比较，不是赋值） */
+  var m = stmt.match(/^[A-Za-zα-ω⍺⍵⍶⍹_一-鿿][A-Za-z0-9α-ω⍺⍵⍶⍹_一-鿿]*\s*(?:←|是|=)\s*/);
+  if (m){
+    if (m[0].indexOf('=') >= 0){
+      var rest = stmt.slice(m[0].length);
+      if (/^[=><!]/.test(rest)) return true;
+    }
+    return false;
+  }
+  /* 列表解构赋值（v99）：[a b] ← 3 4 / [a b] 是 3 4 / (a b) = 3 4——左边是列表，赋值本身不输出 */
+  var dm = stmt.match(/^[\[(]\s*[A-Za-zα-ω⍺⍵⍶⍹_一-鿿][A-Za-z0-9α-ω⍺⍵⍶⍹_一-鿿]*(?:\s*[,，]?\s*[A-Za-zα-ω⍺⍵⍶⍹_一-鿿][A-Za-z0-9α-ω⍺⍵⍶⍹_一-鿿]*)*\s*[)\]]\s*(?:←|是|=)\s*/);
+  if (dm){
+    if (dm[0].indexOf('=') >= 0){
+      var rest2 = stmt.slice(dm[0].length);
+      if (/^[=><!]/.test(rest2)) return true;
+    }
+    return false;
+  }
+  return true;
+}
+function lineShowCount(t){
+  /* v104：一行里"出"（⎕← 显示运算符）的出现次数——每次执行打印一次 */
+  var s = String(t).trim(), n = 0, i = 0, q = null;
+  for (; i < s.length; i++){
+    var c = s.charAt(i);
+    if (q){ if (c === q) q = null; continue; }
+    if (c === '"' || c === "'"){ q = c; continue; }
+    if (c === '⎕' && s.charAt(i+1) === '←'){ n++; i++; continue; }
+    if (c === '出') n++;
+  }
+  return n;
+}
+function lineOutputs(t){
+  /* v104：该行应有的输出数。
+     普通行：最终结果 1 次 + 行内每个嵌套"出"打印 1 次；
+     赋值行：只有"出"的打印（赋值本身静默），无出则 0；
+     以 出/⎕← 开头的最外层显示：打印即结果，不额外 +1。 */
+  var has = lineHasOutput(t);
+  var n = lineShowCount(t);
+  if (!has) return n;
+  var s = String(t).trim();
+  if (/^(出|⎕←)/.test(s)) return Math.max(1, n);
+  return 1 + n;
+}
+function pairLines(code, out){
+  var NL = String.fromCharCode(10);
+  var cl = String(code).split(NL);
+  var src = [];
+  for (var i = 0; i < cl.length; i++) {
+    var t = cl[i].trim();
+    if (t === '' || /^%%/.test(t) || /^•prefs/.test(t)) continue;
+    src.push({line: cl[i], out: lineHasOutput(cl[i]), nOut: lineOutputs(cl[i])});
+  }
+  var raw = String(out == null ? '' : out);
+  var preMode = raw.indexOf('<pre') >= 0;
+  var ol = [];
+  if (preMode) {
+    var a = 0;
+    for (;;) {
+      var s2 = raw.indexOf('<pre', a);
+      if (s2 < 0) break;
+      var gt = raw.indexOf('>', s2);
+      var e = raw.indexOf('</pre>', s2);
+      if (gt < 0 || e < 0 || e < gt) break;
+      ol.push(raw.substring(gt + 1, e));
+      a = e + 6;
+    }
+  } else {
+    ol = raw.split(NL);
+  }
+  var outs = [];
+  for (var j = 0; j < ol.length; j++) {
+    if (ol[j].trim() !== '') outs.push(ol[j]);
+  }
+  var html = '', k = 0;
+  function ra(c){ return preMode ? c : escHtml(c); }
+  for (var x = 0; x < src.length; x++) {
+    html += '<div class="rc-line">' + escHtml(src[x].line) + '</div>';
+    var want = src[x].nOut || (src[x].out ? 1 : 0);
+    for (var w = 0; w < want && k < outs.length; w++){
+      html += '<div class="ra-line">' + ra(outs[k]) + '</div>';
+      k++;
+    }
+  }
+  for (; k < outs.length; k++) html += '<div class="ra-line">' + ra(outs[k]) + '</div>';
+  return html;
+}
+function getBPL(){
+  if(!bplMod){
+    bplMod = import(BPL_URL).then(function(m){
+      return m.default().then(function(){
+        m.configure(location.href, function(msg){ console.error('[BPL]', msg); });
+        return m;
+      });
+    });
+  }
+  return bplMod;
+}
+function prewarmBPL(){
+  try{
+    if(!bplMod){
+      getBPL().catch(function(e){
+        try{ sessionStorage.setItem('bpl-prewarm-failed', '1'); }catch(_){}
+        console.error('[BPL] 预热失败（首次运行时会重试）', e);
+      });
+    }
+  }catch(e){}
+}
+if(window.requestIdleCallback){
+  window.addEventListener('load', function(){ requestIdleCallback(prewarmBPL, {timeout: 3000}); });
+}else{
+  window.addEventListener('load', function(){ setTimeout(prewarmBPL, 800); });
+}
+function runBPL(code){
+  code = String(code).replace(/^\s*%%bpl\s*[\r\n]+/, '');
+  return getBPL().then(function(m){
+    return new Promise(function(res, rej){
+      var outs = [], done = false;
+      var tid = setTimeout(function(){
+        if(!done){ done = true; res(outs.length ? outs.join('\n') : '（无输出——这段代码可能只是做了定义）'); }
+      }, 2000);
+      try {
+        new m.Session().run(code, function(o){
+          var txt = o && o.data && o.data['text/plain'];
+          if(txt !== undefined && txt !== null){ outs.push(String(txt)); }
+        });
+        if(outs.length){ done = true; clearTimeout(tid); res(outs.join('\n')); }
+      } catch(e){
+        if(!done){ done = true; clearTimeout(tid); rej(e); }
+      }
+    });
+  });
+}
+function getPy(){
+  if(!pyInst){
+    pyInst = import(PY_URL).then(function(m){
+      return m.loadPyodide({indexURL: PY_INDEX}).then(function(py){
+        py.setStdout({batched: function(s){ pyOutBuf += s + '\n'; }});
+        return py;
+      });
+    });
+  }
+  return pyInst;
+}
+function runPy(code){
+  if(pyBusy){ return Promise.reject(new Error('Python 引擎正忙，请稍候再试')); }
+  pyBusy = true;
+  return getPy().then(function(py){
+    var outs = [], curOut = '';
+    /* 逐行执行：每行的 print 输出与表达式返回值都归到该行下方（与 BPL 一致），
+       赋值行（返回 None）不产生输出，避免答案错位 */
+    py.setStdout(function(s){ curOut += s; });
+    function balance(s){ var b = 0, q = null; for (var i = 0; i < s.length; i++){ var c = s.charAt(i); if (q){ if (c === q) q = null; continue; } if (c === '"' || c === "'"){ q = c; continue; } if (c === '(' || c === '[' || c === '{') b++; else if (c === ')' || c === ']' || c === '}') b--; } return b; }
+    function execBlock(block){
+      if(!String(block).trim()) return;
+      curOut = '';
+      var last;
+      try { last = py.runPython(block); }
+      catch(e){ throw new Error(e.message || String(e)); }
+      var val = (last === undefined || String(last) === 'None') ? '' : String(last);
+      var text = curOut.replace(/\s+$/, '');
+      var combined = (text && val) ? text + '\n' + val : (text || val);
+      if (combined.trim() !== '') outs.push(combined);
+    }
+    var lines = String(code).split('\n');
+    var buf = '', opened = 0;
+    for (var i = 0; i < lines.length; i++){
+      var line = lines[i];
+      var t = line.replace(/\s+$/, '');
+      if (/^\s*$/.test(t)){ continue; }
+      if (buf === '' && /^\s*(def|class|if|elif|else|for|while|try|except|finally|with)\b.*:\s*$/.test(t)){
+        var block = [line], j = i + 1;
+        while (j < lines.length && /^[\s	]/.test(lines[j]) && lines[j].trim() !== ''){ block.push(lines[j]); j++; }
+        execBlock(block.join('\n'));
+        i = j - 1;
+        continue;
+      }
+      buf = buf === '' ? line : buf + '\n' + line;
+      opened += balance(line);
+      if (opened <= 0 && !/\\s*$/.test(line)){ execBlock(buf); buf = ''; opened = 0; }
+    }
+    if (buf.trim() !== '') execBlock(buf);
+    if (!outs.length) return '（无输出）';
+    return outs.join('\n');
+  }).finally(function(){ pyBusy = false; });
+}
+function showBadges(rp, lang, shownLines, ms){
+  var badges = rp.querySelector('.run-badges');
+  badges.innerHTML = '';
+  var engine = (lang === 'py') ? 'Python 引擎（Pyodide）' : 'BPL 引擎';
+  var b1 = document.createElement('span');
+  b1.className = 'badge badge-run';
+  b1.textContent = '✓ ' + engine + '执行 · ' + shownLines + ' 行 · ' + ms + ' ms';
+  badges.appendChild(b1);
+  if(lang === 'bplzh'){
+    var b2 = document.createElement('span');
+    b2.className = 'badge badge-hanzi';
+    b2.textContent = '汉字直跑 ✓（hanzi_aliases 已开启，引擎直接认汉字，非翻译）';
+    badges.appendChild(b2);
+  }
+  if(lang !== 'py'){
+    var b3 = document.createElement('span');
+    b3.className = 'badge badge-ver';
+    var vm = BPL_URL.split('basedpl@');
+    b3.textContent = 'BPL 引擎 v' + (vm.length > 1 ? String(vm[1]).split('/')[0] : '?');
+    badges.appendChild(b3);
+  }
+  badges.hidden = false;
+}
+function runCode(btn){
+  var rp = btn.closest('.run-para');
+  var editorCode = rp.querySelector('.run-editor').value;
+  var code = editorCode;
+  if(!code.trim()){ showOut(rp, '请输入或粘贴代码后再运行', 'err'); return; }
+  var lang = langOf(rp.querySelector('.run-lang').value);
+  var shownLines = code.split('\n').filter(function(l){ return l.trim() !== '' && !/^%%/.test(l.trim()); }).length;
+  if(lang === 'bplzh'){
+    code = String(code).replace(/^\s*%%bpl\s*[\r\n]+/, '');
+    if(!/hanzi_aliases/.test(code)){ code = '•prefs ["hanzi_aliases":$t] ⋄ ' + code; }
+  }
+  var isBPL = lang === 'bpl' || lang === 'bplzh';
+  var badges = rp.querySelector('.run-badges');
+  badges.hidden = true; badges.innerHTML = '';
+  setStatus(rp, isBPL ? '正在加载 BPL 引擎…' : '正在加载 Python 引擎…');
+  var t0 = Date.now();
+  (isBPL ? runBPL(code) : runPy(code)).then(function(out){
+    var ms = Date.now() - t0;
+    var isErr = /错误|Error|↣/.test(out || '');
+    if(isErr){
+      showOut(rp, out || '（无输出）', 'err');
+    } else if(out === '（无输出——这段代码可能只是做了定义）' || out === '（无输出）'){
+      showOut(rp, out, 'ok');
+    } else if(/<canvas|<svg|bpl-media/i.test(out || '')){
+      showOut(rp, out, 'ok');
+    } else {
+      showOut(rp, pairLines(editorCode, out), 'ok', true);
+    }
+    setStatus(rp, '');
+    if(!isErr){ showBadges(rp, lang, shownLines, ms); }
+  }).catch(function(e){
+    showOut(rp, '运行出错：' + (e && e.message ? e.message : e), 'err');
+    setStatus(rp, '');
+  });
+}
+(function initRunParas(){
+  document.querySelectorAll('.run-para').forEach(function(rp){
+    var sel = rp.querySelector('.run-lang');
+    var ts = codeTexts(rp), i, d;
+    var cnt = {bpl:0, bplzh:0, py:0};
+    for(i = 0; i < ts.length; i++){ d = detectLang(ts[i]); cnt[d] = (cnt[d] || 0) + 1; }
+    var NAME = {bpl:'BPL', bplzh:'汉字 BPL', py:'Python'};
+    sel.innerHTML = '';
+    var seen = {bpl:0, bplzh:0, py:0};
+    var defIdx = -1;
+    for(i = 0; i < ts.length; i++){
+      d = detectLang(ts[i]); seen[d]++;
+      var opt = document.createElement('option');
+      var multi = cnt[d] > 1;
+      opt.value = d + (multi ? ':' + seen[d] : '');
+      opt.textContent = NAME[d] + (multi ? ' ' + seen[d] : '');
+      sel.appendChild(opt);
+      if(defIdx === -1 && d === 'bplzh'){ defIdx = i; }
+    }
+    if(defIdx === -1){
+      for(i = 0; i < ts.length; i++){ if(detectLang(ts[i]) === 'bpl'){ defIdx = i; break; } }
+    }
+    if(defIdx === -1) defIdx = 0;
+    sel.selectedIndex = defIdx;
+    fillEditor(rp, sel.options[defIdx].value);
+  });
+})();
+/* 章节互斥（v55）：打开一个章节自动关闭其他章节；加载时也只保留第一个展开的章节 */
+var prevOpen = null;
+document.querySelectorAll('.toc-ch').forEach(function(d){
+  if (d.open){
+    if (prevOpen) d.open = false;
+    prevOpen = d;
+  }
+});
+/* 章节标题点击：展开/收起子目录 + 平滑跳转到章节标题并短暂高亮 */
+document.querySelectorAll('.toc-ch summary').forEach(function(sm){
+  sm.addEventListener('click', function(e){
+    e.preventDefault();
+    var det = sm.parentElement;
+    var want = !det.open;
+    document.querySelectorAll('.toc-ch').forEach(function(d){
+      if (d !== det) d.open = false;
+    });
+    det.open = want;
+    var el = document.getElementById(det.getAttribute('data-open'));
+    if (el){
+      el.scrollIntoView({block: 'center', behavior: 'smooth'});
+    }
+    setTimeout(spyActive, 120);
+  });
+});
+/* v63 小节点击互斥（同章内）：点开一个小节，收起同章其他小节（保留原生折叠开关） */
+document.querySelectorAll('.toc-sub summary').forEach(function(ss){
+  ss.addEventListener('click', function(){
+    var det = ss.parentElement;
+    if (!det.open) return;             // 正在收起，不动其他小节
+    var par = det.parentElement;
+    var d2, subs = par.querySelectorAll('.toc-sub');
+    for (var q5 = 0; q5 < subs.length; q5++){
+      d2 = subs[q5];
+      if (d2 !== det && d2.open) d2.open = false;
+    }
+  });
+});
+function toggleTocLang(){
+  var en = document.querySelector('.toc-en');
+  var btn = document.querySelector('.toc-switch button');
+  var nowZh = en && getComputedStyle(en).display === 'none';
+  if(nowZh){
+    en.style.display = 'block';
+    if(btn){ btn.textContent = '中文目录'; btn.classList.remove('on'); }
+  } else {
+    en.style.display = 'none';
+    if(btn){ btn.textContent = '英文目录'; btn.classList.add('on'); }
+  }
+}
+document.addEventListener('DOMContentLoaded', function(){
+  var saved = null, savedV = null;
+  try{ saved = localStorage.getItem('tot-lang'); }catch(e){}
+  try{ savedV = JSON.parse(localStorage.getItem('tot-view-' + pageName) || 'null'); }catch(e){}
+  setMode((savedV && savedV.mode) ? savedV.mode : (saved || 'both'));
+  if(savedV && typeof savedV.scrollY === 'number'){
+    var _tr = 0;
+    (function go(){
+      setScrollTop(savedV.scrollY);
+      if(Math.abs(getScrollTop() - savedV.scrollY) > 4 && _tr++ < 15){
+        setTimeout(go, 120);
+      }
+    })();
+  }
+});
+(function(){
+  var toc = document.getElementById('toc'), handle = document.getElementById('toc-handle'), scrim = document.getElementById('toc-scrim');
+  if (!toc || !handle) return;
+  function setToc(open){
+    toc.classList.toggle('open', open);
+    if (scrim) { scrim.style.opacity = open ? '1' : '0'; scrim.style.pointerEvents = open ? 'auto' : 'none'; }
+  }
+  handle.addEventListener('click', function(){ setToc(!toc.classList.contains('open')); });
+  if (scrim) scrim.addEventListener('click', function(){ setToc(false); });
+})();
+
+/* v51 掌握程度 filter */
+(function(){
+  var pg = location.href.split('/').pop().split('#')[0];
+  var stKey = 'card-status-' + pg;
+  var flKey = 'card-filter-' + pg;
+  function getStatusMap(){ try { return JSON.parse(localStorage.getItem(stKey) || '{}'); } catch(e){ return {}; } }
+  function saveStatusMap(m){ try { localStorage.setItem(stKey, JSON.stringify(m)); } catch(e){} }
+  function secIdOf(sec){
+    if (sec.id) return sec.id;
+    var all = document.querySelectorAll('.sec'), k;
+    for (k = 0; k < all.length; k++) if (all[k] === sec) return 'sec-' + k;
+    return 'sec-' + k;
+  }
+  function captureAnchor(){
+    try{
+      var m = document.getElementById('main');
+      var st = (m && m.scrollTop !== undefined) ? m.scrollTop : (window.pageYOffset || document.documentElement.scrollTop || 0);
+      var vh = window.innerHeight || 600;
+      var cy = st + vh / 2;
+      var best = null, bd = 1e12, secs = document.querySelectorAll('.sec:not(.status-hidden)'), i, r, d;
+      for (i = 0; i < secs.length; i++){
+        r = secs[i].getBoundingClientRect();
+        if (r.height <= 0) continue;
+        d = Math.abs(r.top + r.height / 2 - vh / 2);
+        if (d < bd){ bd = d; best = secs[i]; }
+      }
+      if (!best) return {top: st};
+      return {id: best.id || secIdOf(best), off: best.getBoundingClientRect().top - vh / 2, top: st};
+    }catch(e){ return null; }
+  }
+  function restoreAnchor(a){
+    if (!a) return;
+    try{
+      var el = a.id ? document.getElementById(a.id) : null;
+      requestAnimationFrame(function(){
+        var m = document.getElementById('main');
+        var st = (m && m.scrollTop !== undefined) ? m.scrollTop : (window.pageYOffset || document.documentElement.scrollTop || 0);
+        var y;
+        if (el){
+          y = el.getBoundingClientRect().top + st - (window.innerHeight / 2 + a.off);
+          if (y < 0) y = 0;
+        } else {
+          y = (typeof a.top === 'number') ? a.top : st;
+        }
+        if (m && m.scrollTop !== undefined){ m.scrollTop = y; }
+        else { window.scrollTo(0, y); }
+      });
+    }catch(e){}
+  }
+  function applyFilterWithAnchor(){
+    var anchor = captureAnchor();
+    applyFilter();
+    restoreAnchor(anchor);
+  }
+  function applyFilter(){
+    var f = localStorage.getItem(flKey) || 'all';
+    var map = getStatusMap();
+    var sel = document.getElementById('card-filter');
+    if (sel) sel.value = f;
+    document.querySelectorAll('.sec').forEach(function(sec){
+      var st = map[secIdOf(sec)] || 'unknown';
+      sec.classList.toggle('status-hidden', f !== 'all' && st !== f);
+      var stSel = sec.querySelector('.sec-status');
+      if (stSel) { stSel.value = st; stSel.className = 'sec-status st-' + st; }
+    });
+  }
+  function injectTopFilter(){
+    var bar = document.querySelector('.langbar');
+    if (!bar) bar = document.querySelector('header');
+    if (!bar || document.getElementById('card-filter')) return;
+    var sel = document.createElement('select');
+    sel.id = 'card-filter';
+    sel.className = 'card-filter';
+    sel.innerHTML = '<option value="all">全部</option><option value="easy">简单 easy</option><option value="hard">困难 hard</option><option value="confusing">不懂 confusing</option><option value="unknown">未读 unknown</option>';
+    var codeBtn = bar.querySelector('button[data-lang="code"], button[data-mode="code"]');
+    if (codeBtn && codeBtn.nextElementSibling) bar.insertBefore(sel, codeBtn.nextElementSibling);
+    else bar.appendChild(sel);
+    sel.addEventListener('change', function(){ localStorage.setItem(flKey, sel.value); applyFilterWithAnchor(); });
+  }
+  function injectCardSelects(){
+    var map = getStatusMap();
+    document.querySelectorAll('.sec').forEach(function(sec){
+      var hd = sec.querySelector('.sec-line') || sec.querySelector('.sec-title') || sec;
+      var st = map[secIdOf(sec)] || 'unknown';
+      var old = sec.querySelector('.sec-status');
+      if (old) { old.value = st; old.className = 'sec-status st-' + st; return; }
+      var sel = document.createElement('select');
+      sel.className = 'sec-status st-' + st;
+      sel.innerHTML = '<option value="unknown">未读</option><option value="easy">简单</option><option value="hard">困难</option><option value="confusing">疑惑</option>';
+      sel.value = st;
+      sel.addEventListener('change', function(){
+        var m = getStatusMap(); m[secIdOf(sec)] = sel.value; saveStatusMap(m);
+        sel.className = 'sec-status st-' + sel.value;
+        applyFilter();
+      });
+      hd.appendChild(sel);
+    });
+  }
+  function initFilter(){ injectTopFilter(); injectCardSelects(); applyFilter(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initFilter);
+  else initFilter();
+})();
+
+/* v54 历史跳转：记录最近 20 个"看到"的 byte（页面名 + byte id），← → 箭头跨页跳回 */
+var NAVKEY = 'nav-hist';
+function navPg(){ return location.href.split('/').pop().split('#')[0]; }
+function navRead(){
+  try{
+    var st = JSON.parse(localStorage.getItem(NAVKEY) || 'null');
+    if (!st || !(st.h instanceof Array)) st = {h: [], i: -1};
+    return st;
+  }catch(e){ return {h: [], i: -1}; }
+}
+function navRecord(p, b){
+  try{
+    var st = navRead();
+    var h = st.h;
+    var i = typeof st.i === 'number' ? st.i : -1;
+    var cur = h[i];
+    if (cur && cur.p === p && cur.b === b) return;
+    if (i < h.length - 1) h = h.slice(0, i + 1);
+    var last = h[h.length - 1];
+    if (!(last && last.p === p && last.b === b)) h.push({p: p, b: b});
+    if (h.length > 20) h = h.slice(h.length - 20);
+    st.h = h; st.i = h.length - 1;
+    localStorage.setItem(NAVKEY, JSON.stringify(st));
+    navRefresh();
+  }catch(e){}
+}
+function navGo(dir){
+  try{
+    var st = navRead();
+    var h = st.h;
+    var ni = (typeof st.i === 'number' ? st.i : -1) + dir;
+    if (!h.length || ni < 0 || ni >= h.length) return;
+    st.i = ni;
+    localStorage.setItem(NAVKEY, JSON.stringify(st));
+    var t = h[ni];
+    var cur = navPg();
+    if (t.p === cur){
+      var el = document.getElementById(t.b);
+      if (el && el.classList && el.classList.contains('status-hidden')){
+        var f = document.getElementById('card-filter');
+        if (f){
+          f.value = 'all';
+          f.dispatchEvent(new Event('change', {bubbles: true}));
+          setTimeout(function(){ location.hash = t.b; setTimeout(spyActive, 150); }, 80);
+          navRefresh();
+          return;
+        }
+      }
+      location.hash = t.b;
+      setTimeout(spyActive, 150);
+    } else {
+      location.href = t.p + '#' + t.b;
+    }
+    navRefresh();
+  }catch(e){}
+}
+function navRefresh(){
+  try{
+    var st = navRead();
+    var h = st.h, i = typeof st.i === 'number' ? st.i : -1;
+    var b1 = document.getElementById('hist-back'), b2 = document.getElementById('hist-fwd');
+    if (b1) b1.disabled = !(i > 0 && h.length > 0);
+    if (b2) b2.disabled = !(i >= 0 && i < h.length - 1);
+  }catch(e){}
+}
+function navRestoreHash(){
+  try{
+    var hsh = location.hash;
+    if (!hsh) return;
+    var id = hsh.slice(1);
+    var el = document.getElementById(id);
+    if (!el) return;
+    if (el.classList && el.classList.contains('status-hidden')){
+      var f = document.getElementById('card-filter');
+      if (f){ f.value = 'all'; f.dispatchEvent(new Event('change', {bubbles: true})); }
+    }
+    el.scrollIntoView({block: 'center', behavior: 'smooth'});
+    setTimeout(spyActive, 150);
+  }catch(e){}
+}
+/* hash 跳转手动滚动：index 的滚动容器是 #main（原生 hash 跳转只滚 window，对 #main 无效），
+   独立页滚动容器是 window；统一监听 hashchange 手动滚动到目标，保证 TOC 链接 / 历史跳转同页跳转均生效 */
+window.addEventListener('hashchange', function(){
+  try{
+    var id = location.hash.slice(1);
+    if (!id) return;
+    var el = document.getElementById(id);
+    if (!el) return;
+    var anc = el;
+    while (anc && anc.tagName !== 'DETAILS') anc = anc.parentElement;
+    if (anc && !anc.open) anc.open = true;
+    el.scrollIntoView({block: 'center', behavior: 'smooth'});
+    setTimeout(spyActive, 150);
+  }catch(e){}
+});
+/* v52 备份/恢复：一键下载全站标注+筛选+位置记录为 json；恢复时合并（不覆盖本地已有） */
+(function(){
+  var pg = location.href.split('/').pop().split('#')[0];
+  function bakKeys(){
+    var out = {};
+    var i, k;
+    for (i = 0; i < localStorage.length; i++) {
+      k = localStorage.key(i);
+      if (k && (k.indexOf('card-status-') === 0 || k.indexOf('card-filter-') === 0 || k.indexOf('-view-') >= 0 || k === 'tot-lang')) {
+        out[k] = localStorage.getItem(k);
+      }
+    }
+    return out;
+  }
+  function injectBak(){
+    var bar = document.querySelector('.langbar');
+    if (!bar) bar = document.querySelector('header');
+    if (!bar || document.getElementById('bak-btn')) return;
+    var wrap = document.createElement('span');
+    wrap.style.cssText = 'display:inline-flex;gap:6px;margin-left:6px';
+    var b1 = document.createElement('button');
+    b1.id = 'bak-btn';
+    b1.textContent = '备份';
+    b1.title = '把全站的掌握程度标注、筛选和阅读位置下载成一个 json 文件';
+    b1.style.cssText = 'border:1px solid #bbb;background:#fff;border-radius:5px;padding:5px 12px;font-size:13px;cursor:pointer';
+    b1.onclick = function(){
+      var data = JSON.stringify(bakKeys(), null, 1);
+      var blob = new Blob([data], {type: 'application/json'});
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'notation-backup-' + pg + '-' + Date.now() + '.json';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    };
+    var b2 = document.createElement('button');
+    b2.id = 'rst-btn';
+    b2.textContent = '恢复';
+    b2.title = '选择之前备份的 json 文件，把记录合并回来（不会删掉本地已有记录）';
+    b2.style.cssText = 'border:1px solid #bbb;background:#fff;border-radius:5px;padding:5px 12px;font-size:13px;cursor:pointer';
+    b2.onclick = function(){
+      var inp = document.createElement('input');
+      inp.type = 'file';
+      inp.accept = '.json,application/json';
+      inp.style.display = 'none';
+      inp.onchange = function(){
+        var f = inp.files && inp.files[0];
+        if (!f) return;
+        var rd = new FileReader();
+        rd.onload = function(){
+          try {
+            var obj = JSON.parse(rd.result);
+            var n = 0, k;
+            for (k in obj) {
+              if (Object.prototype.hasOwnProperty.call(obj, k)) { localStorage.setItem(k, obj[k]); n++; }
+            }
+            alert('已恢复 ' + n + ' 条记录');
+            location.reload();
+          } catch (e) { alert('文件格式不对：' + e.message); }
+        };
+        rd.readAsText(f);
+      };
+      document.body.appendChild(inp);
+      inp.click();
+      inp.remove();
+    };
+    wrap.appendChild(b1);
+    wrap.appendChild(b2);
+    var b3 = document.createElement('button');
+    b3.id = 'hist-back';
+    b3.textContent = '←';
+    b3.title = '跳回上一个看过的 byte（跨页历史）';
+    b3.style.cssText = 'border:1px solid #bbb;background:#fff;border-radius:5px;padding:5px 9px;font-size:13px;cursor:pointer';
+    b3.onclick = function(){ navGo(-1); };
+    var b4 = document.createElement('button');
+    b4.id = 'hist-fwd';
+    b4.textContent = '→';
+    b4.title = '跳到下一个看过的 byte（跨页历史）';
+    b4.style.cssText = 'border:1px solid #bbb;background:#fff;border-radius:5px;padding:5px 9px;font-size:13px;cursor:pointer';
+    b4.onclick = function(){ navGo(1); };
+    wrap.appendChild(b3);
+    wrap.appendChild(b4);
+    navRefresh();
+    var f = document.getElementById('card-filter');
+    if (f && f.nextElementSibling) bar.insertBefore(wrap, f.nextElementSibling);
+    else bar.appendChild(wrap);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ injectBak(); });
+  else injectBak();
+  window.addEventListener('load', function(){ setTimeout(function(){ navRestoreHash(); navRefresh(); }, 80); });
+})();
+</script>
+<aside id="rail" aria-label="站点导航">
+  <div class="rail-inner">
+    <p class="rail-title">Pages · 站点页面</p>
+<a class="rail-btn" href="why_bpl_irresistable.html" data-file="why_bpl_irresistable.html"><span class="rb-title">为什么 BPL 如此特别</span><span class="rb-sub">Why BPL is irresistible to me · 思想介绍</span><span class="rb-now"></span></a>
+<a class="rail-btn" href="index.html" data-file="index.html"><span class="rb-title">Notation as a Tool of Thought</span><span class="rb-sub">Iverson 双语精读 · 131 口 bite</span><span class="rb-now"></span></a>
+<a class="rail-btn" href="arithmetic_book.html" data-file="arithmetic_book.html"><span class="rb-title">Arithmetic（Iverson 2002）</span><span class="rb-sub">书阅读模式 · 左侧章节导航 · 按需加载</span><span class="rb-now"></span></a>
+<a class="rail-btn" href="Summon_BPL_Operators.html" data-file="Summon_BPL_Operators.html"><span class="rb-title">Summon BPL Operators</span><span class="rb-sub">99 个运算符词典 · 中英对照 · 发音/示例</span><span class="rb-now"></span></a>
+<a class="rail-btn" href="BPL_Study_Sessions.html" data-file="BPL_Study_Sessions.html"><span class="rb-title">BPL Study Sessions</span><span class="rb-sub">学习会话合集 · 英/中/代码</span><span class="rb-now"></span></a>
+<a class="rail-btn" href="BPL_Drawing_And_Animation.html" data-file="BPL_Drawing_And_Animation.html"><span class="rb-title">BPL 画图与动画</span><span class="rb-sub">算法组合 · 画图动画 · 双语/代码</span><span class="rb-now"></span></a>  </div>
+</aside>
+<div id="rail-hot"></div>
+<div id="rail-handle">›</div>
+<div id="rail-scrim"></div>
+<script>
+(function(){
+var ITEMS = [{"file": "why_bpl_irresistable.html", "title": "为什么 BPL 如此特别", "sub": "Why BPL is irresistible to me · 思想介绍"}, {"file": "index.html", "title": "Notation as a Tool of Thought", "sub": "Iverson 双语精读 · 131 口 bite"}, {"file": "arithmetic_book.html", "title": "Arithmetic（Iverson 2002）", "sub": "书阅读模式 · 左侧章节导航 · 按需加载"}, {"file": "Summon_BPL_Operators.html", "title": "Summon BPL Operators", "sub": "99 个运算符词典 · 中英对照 · 发音/示例"}, {"file": "BPL_Study_Sessions.html", "title": "BPL Study Sessions", "sub": "学习会话合集 · 英/中/代码"}, {"file": "BPL_Drawing_And_Animation.html", "title": "BPL 画图与动画", "sub": "算法组合 · 画图动画 · 双语/代码"}];
+var rail = document.getElementById("rail"), handle = document.getElementById("rail-handle"),
+    hot = document.getElementById("rail-hot"), scrim = document.getElementById("rail-scrim");
+var timers = null;
+function openRail(){ if(timers){ clearTimeout(timers); timers = null; } rail.classList.add("open"); }
+function closeRail(){ timers = setTimeout(function(){ rail.classList.remove("open"); }, 600); }
+hot.addEventListener("mouseenter", openRail);
+rail.addEventListener("mouseenter", openRail);
+rail.addEventListener("mouseleave", closeRail);
+handle.addEventListener("click", function(){ if(rail.classList.contains("open")){ rail.classList.remove("open"); } else { openRail(); } });
+scrim.addEventListener("click", function(){ rail.classList.remove("open"); });
+if (window.self !== window.top) {
+  ["rail","toc","toc-handle","toc-scrim"].forEach(function(id){
+    var el = document.getElementById(id); if (el) el.style.display = "none";
+  });
+}
+document.querySelectorAll("#rail .rail-parent").forEach(function(a){
+  a.addEventListener("click", function(e){
+    e.preventDefault();
+    var g = a.closest(".rail-group");
+    if(g){ g.classList.toggle("open"); }
+  });
+});
+var now = decodeURIComponent(location.pathname.split("/").pop() || "index.html");
+document.querySelectorAll("#rail .rail-btn").forEach(function(a){
+  if(a.getAttribute("data-file") === now || (now === "" && a.getAttribute("data-file") === "index.html")){
+    a.classList.add("active");
+    a.querySelector(".rb-now").textContent = "· 当前页面 ·";
+    var g = a.closest(".rail-group");
+    if(g){ g.classList.add("open"); }
+  }
+});
+})();
+</script>
+
+<script src="bpl_keyboard_site.js"></script>
+<script src="bpl_craft.js"></script>
+<script>window.__bookNav = {"prev": "arithmetic_ch1.html", "next": "arithmetic_ch1_secC.html"};</script>
+<script src="book_scroll.js?v=8"></script>
+<script>
+});
+</script>
+
+
+<script>
+/* 逐步执行 explain 自动初始化 */
+function injectExplain(rp){
+  if(rp.querySelector('.run-explain')) return;
+  var div = document.createElement('div');
+  div.className = 'run-explain';
+  div.innerHTML = '<div class="run-explain-head"><span class="label">逐步执行</span><label class="explain-switch"><input type="checkbox" class="explain-mode"><span class="slider"></span></label><span class="explain-mode-label">parse</span><button class="explain-btn" type="button">▶ 逐步运行</button><span class="explain-status"></span></div><textarea class="explain-editor" spellcheck="false" placeholder="粘贴要逐步执行的 BPL 代码…"></textarea><div class="explain-out"></div>';
+  rp.appendChild(div);
+  div.querySelector('.explain-btn').onclick = function(){ runExplain(div); };
+  var sw = div.querySelector('.explain-mode');
+  sw.onchange = function(){ div.querySelector('.explain-mode-label').textContent = sw.checked ? 'token' : 'parse'; };
+}
+function flatStatement(tree){
+  if(tree.kind === 'Statement') return tree.children;
+  for(var i = 0; i < (tree.children||[]).length; i++){
+    var r = flatStatement(tree.children[i]);
+    if(r) return r;
+  }
+  return null;
+}
+function simpleTokenize(code){
+  var toks = [], i = 0;
+  while(i < code.length){
+    var ch = code[i];
+    if(/\s/.test(ch)){ i++; continue; }
+    if(/[0-9.]/.test(ch)){
+      var j = i;
+      while(j < code.length && /[0-9.]/.test(code[j])) j++;
+      toks.push({start:i, end:j, text:code.slice(i,j)});
+      i = j; continue;
+    }
+    toks.push({start:i, end:i+1, text:ch});
+    i++;
+  }
+  return toks;
+}
+function getContextCode(div){
+  var rp = div.closest('.run-body, .run-para');
+  var ctx = '';
+  if(rp){ var ed = rp.querySelector('.run-editor'); if(ed && ed.value.trim()) ctx = ed.value.trim(); }
+  if(!ctx){
+    var sec = div.closest('section, .sec, .ch');
+    if(sec){
+      var codes = sec.querySelectorAll('code.lang-bpl, code.lang-bplzh');
+      var parts = [];
+      codes.forEach(function(c){ if(c.textContent.trim()) parts.push(c.textContent.trim()); });
+      if(parts.length) ctx = parts.join('\n');
+    }
+  }
+  ctx = ctx.replace(/^\s*%%bpl\s*[\r\n]+/, '').replace(/^\s*%%python\s*[\r\n]+/, '');
+  return ctx;
+}
+function runExplain(div){
+  var editor = div.querySelector('.explain-editor');
+  var out = div.querySelector('.explain-out');
+  var status = div.querySelector('.explain-status');
+  var mode = div.querySelector('.explain-mode').checked ? 'token' : 'parse';
+  var code = editor.value.trim();
+  out.innerHTML = '';
+  if(!code){ status.textContent = '请先粘贴代码'; return; }
+  var ctxCode = getContextCode(div);
+  if(mode === 'token'){ runSteps(div, code, simpleTokenize(code), /[\u4e00-\u9fff]/.test(code), ctxCode); return; }
+  var isHanzi = /[\u4e00-\u9fff]/.test(code);
+  fetch('/parse?code=' + encodeURIComponent(code)).then(function(r){ return r.json(); }).then(function(tree){
+    var nodes = flatStatement(tree);
+    if(!nodes || !nodes.length || nodes.every(function(n){ return n.kind === 'Error' || n.error; })) nodes = simpleTokenize(code);
+    runSteps(div, code, nodes, isHanzi, ctxCode);
+  }).catch(function(){ runSteps(div, code, simpleTokenize(code), isHanzi, ctxCode); });
+}
+function runSteps(div, code, nodes, isHanzi, ctxCode){
+  var out = div.querySelector('.explain-out');
+  div.querySelector('.explain-status').textContent = '逐步求值…';
+  getBPL().then(function(m){
+    var step = 0;
+    function runSlice(slice){
+      return new Promise(function(resolve){
+        var full = '';
+        if(ctxCode) full = ctxCode + '\n';
+        full += slice;
+        if(isHanzi && !/hanzi_aliases/.test(full)) full = '•prefs ["hanzi_aliases":$t] ⋄ ' + full;
+        var outs = [], done = false;
+        var tid = setTimeout(function(){ if(!done){done=true; resolve(null);} }, 1500);
+        try{
+          new m.Session().run(full, function(o){
+            var txt = o && o.data && o.data['text/plain'];
+            if(txt !== undefined && txt !== null) outs.push(String(txt));
+          });
+          if(!done){ done = true; clearTimeout(tid); resolve(outs.length ? String(outs[outs.length-1]).split('\n').pop() : ''); }
+        }catch(e){ if(!done){ done = true; clearTimeout(tid); resolve(null); } }
+      });
+    }
+    function next(i){
+      if(i < 0){ div.querySelector('.explain-status').textContent = '完成。'; out.classList.add('show'); return; }
+      var start = nodes[i].start;
+      var end = nodes[nodes.length - 1].end;
+      var slice = code.slice(start, end);
+      step++;
+      var row = document.createElement('div');
+      row.className = 'explain-step';
+      row.innerHTML = '<span class="n">#'+step+'</span><span class="src"></span><span class="res"></span>';
+      row.querySelector('.src').textContent = slice;
+      out.appendChild(row);
+      runSlice(slice).then(function(res){
+        if(res === null){ row.classList.add('skip'); row.querySelector('.res').textContent = '→ （跳过）'; }
+        else { row.querySelector('.res').textContent = '→ ' + (res || '∅'); }
+        setTimeout(function(){ next(i-1); }, 50);
+      });
+    }
+    out.classList.add('show');
+    next(nodes.length - 1);
+  }).catch(function(e){ div.querySelector('.explain-status').textContent = 'BPL 加载失败'; });
+}
+document.addEventListener('DOMContentLoaded', function(){
+  document.querySelectorAll('.run-body, .run-para').forEach(function(rp){ injectExplain(rp); });
+});
+</script>
+<script>
+/* Notation 代码搜索 */
+(function(){
+  var fab = document.createElement('div');
+  fab.className = 'nsearch-fab';
+  fab.innerHTML = '<input type="text" placeholder="自然语言搜代码…" class="nsearch-input"><button class="nsearch-btn">搜索</button>';
+  document.body.appendChild(fab);
+  var results = document.createElement('div');
+  results.className = 'nsearch-results';
+  document.body.appendChild(results);
+  var input = fab.querySelector('.nsearch-input');
+  var btn = fab.querySelector('.nsearch-btn');
+  function doSearch(){
+    var q = input.value.trim();
+    if(!q){ results.classList.remove('show'); return; }
+    results.innerHTML = '<div class="nsearch-title">搜索中…</div>';
+    results.classList.add('show');
+    fetch('/notation_search?query=' + encodeURIComponent(q))
+      .then(function(r){ return r.json(); })
+      .then(function(data){
+        var items = data.results || [];
+        if(!items.length){ results.innerHTML = '<div class="nsearch-empty">没找到相关代码</div>'; return; }
+        var html = '<div class="nsearch-title">找到 ' + items.length + ' 个相关代码</div>';
+        items.forEach(function(it){
+          var code = it.code.split('\n').slice(0,3).join('\n');
+          var link = it.file + (it.anchor ? '#' + it.anchor : '');
+          html += '<div class="nsearch-item" data-link="' + link + '"><div class="ctx">' + (it.context || it.page_title) + '</div><div class="code">' + code + '</div></div>';
+        });
+        var model = data.model || 'unknown';
+        var cost = data.cost || 0;
+        html += '<div class="nsearch-footer">共搜 ' + (data.total_blocks||0) + ' 个代码块 ｜ API ' + (data.api_calls||0) + ' 次 ｜ 耗时 ' + (data.elapsed_ms||0) + ' ms ｜ 模型：' + model + ' ｜ 费用：$' + cost.toFixed(5) + '</div>';
+        results.innerHTML = html;
+        results.querySelectorAll('.nsearch-item').forEach(function(el){
+          el.onclick = function(){ window.location.href = el.getAttribute('data-link'); };
+        });
+      })
+      .catch(function(e){ results.innerHTML = '<div class="nsearch-empty">搜索失败</div>'; });
+  }
+  btn.onclick = doSearch;
+  input.onkeydown = function(e){ if(e.key === 'Enter') doSearch(); };
+  document.addEventListener('click', function(e){
+    if(!fab.contains(e.target) && !results.contains(e.target)) results.classList.remove('show');
+  });
+})();
+</script>
+</body>
+</html>

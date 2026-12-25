@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>BPL 逐步执行原型</title>
+<style>
+  body{font-family:-apple-system,"PingFang SC",sans-serif;max-width:860px;margin:24px auto;padding:0 16px;color:#3a2f1a;background:#faf6ec}
+  h1{font-size:20px}
+  .code-in{width:100%;font-size:18px;font-family:SAX2B,BQN386,monospace;padding:10px;border:1px solid #c9b78f;border-radius:8px;background:#fff;box-sizing:border-box}
+  .row{display:flex;gap:12px;margin-top:14px;align-items:center}
+  button{font-size:14px;padding:6px 18px;border:0;border-radius:6px;background:#b8863b;color:#fff;font-weight:700;cursor:pointer}
+  button:hover{background:#a3752f}
+  .step{margin-top:10px;border:1px solid #e3d4ae;border-radius:8px;background:#fff;padding:8px 14px;display:flex;gap:10px;align-items:baseline;font-family:SAX2B,BQN386,monospace}
+  .step .n{color:#b8863b;font-size:12px;width:24px;flex:none}
+  .step .src{font-size:16px;color:#5a4a22;flex:1}
+  .step .res{font-size:15px;color:#2a5a2a;white-space:pre-wrap;word-break:break-all}
+  .step.skip{opacity:.35}
+  .step.skip .res{color:#999}
+  .step.final{border:2px solid #b8863b;background:#fdf3df}
+  #status{font-size:13px;color:#7a6a40}
+  .tree{margin-top:14px;font-size:11px;color:#9a8a60;white-space:pre-wrap;word-break:break-all;background:#fff;border:1px dashed #d8c9a8;border-radius:6px;padding:8px;display:none}
+</style>
+</head>
+<body>
+<h1>BPL 逐步执行（从右到左逐步叠加）</h1>
+<p style="color:#7a6a40;font-size:14px">把一行长代码发给本地 /parse 拿语法树，然后从最右边的子表达式开始，每次往左多包一个运算，单独求值一次——看每一步的中间结果。</p>
+<textarea class="code-in" id="code">连文加总1 2 3</textarea>
+<div class="row">
+  <button id="go">▶ 逐步执行</button>
+  <label style="font-size:13px;color:#5a4a22"><input type="checkbox" id="hanzi" checked> 汉字模式</label>
+  <button id="showTree" style="background:#8a7a55">看语法树</button>
+  <span id="status"></span>
+</div>
+<div id="steps"></div>
+<pre class="tree" id="tree"></pre>
+<script type="module">
+  const BPL_URL = '/basedpl_wasm.js';
+  let mod = null;
+  async function getMod(){
+    if(mod) return mod;
+    const m = await import(BPL_URL);
+    await m.default();
+    m.configure(location.href, msg => console.error('[BPL]', msg));
+    mod = m;
+    window.__bpl = m;
+    return m;
+  }
+  function jsVal(v){
+    if(v === undefined || v === null) return '∅';
+    if(typeof v === 'number') return String(v);
+    if(typeof v === 'boolean') return v ? 'true' : 'false';
+    if(Array.isArray(v)) return '[' + v.map(jsVal).join(' ') + ']';
+    return String(v);
+  }
+  // 用 run() 求值，从回调拿 text/plain 输出（跟网站主页面一致）
+  function runSlice(m, code){
+    if(document.getElementById('hanzi').checked && !/hanzi_aliases/.test(code)){
+      code = '•prefs ["hanzi_aliases":$t] ⋄ ' + code;
+    }
+    return new Promise(function(resolve){
+      var outs = [];
+      var done = false;
+      var tid = setTimeout(function(){ if(!done){done=true; resolve(null);} }, 1500);
+      try{
+        new m.Session().run(code, function(o){
+          var txt = o && o.data && o.data['text/plain'];
+          if(txt !== undefined && txt !== null) outs.push(String(txt));
+        });
+        if(!done){ done = true; clearTimeout(tid); resolve(outs.length ? outs.join('\n') : ''); }
+      }catch(e){
+        if(!done){ done = true; clearTimeout(tid); resolve(null); }
+      }
+    });
+  }
+  // 找到 Statement 节点，取它的扁平 children
+  function flatStatement(tree){
+    if(tree.kind === 'Statement') return tree.children;
+    for(const c of tree.children){
+      const r = flatStatement(c);
+      if(r) return r;
+    }
+    return null;
+  }
+  // fallback：Python parser 不支持某些符号时，自己按字符类切 token
+  function simpleTokenize(code){
+    const toks = [];
+    let i = 0;
+    while(i < code.length){
+      const ch = code[i];
+      if(/\s/.test(ch)){ i++; continue; }
+      // 数字串（含小数点）
+      if(/[0-9.]/.test(ch)){
+        let j = i;
+        while(j < code.length && /[0-9.]/.test(code[j])) j++;
+        toks.push({start: i, end: j, text: code.slice(i, j)});
+        i = j; continue;
+      }
+      // 其他单字符 token（运算符/函数/符号/名字）
+      toks.push({start: i, end: i+1, text: ch});
+      i++;
+    }
+    return toks;
+  }
+  document.getElementById('go').onclick = async () => {
+    const status = document.getElementById('status');
+    const box = document.getElementById('steps');
+    box.innerHTML = '';
+    const code = document.getElementById('code').value;
+    status.textContent = '请求语法树…';
+    try{
+      const res = await fetch('/parse?code=' + encodeURIComponent(code));
+      const tree = await res.json();
+      document.getElementById('tree').textContent = JSON.stringify(tree, null, 1);
+      let nodes = flatStatement(tree);
+      // fallback：找不到 Statement，或 Statement 里全是 Error 节点 → 自己切 token
+      if(!nodes || nodes.length === 0 || nodes.every(n => n.kind === 'Error' || n.error)){
+        nodes = simpleTokenize(code);
+      }
+      if(!nodes || nodes.length === 0) throw new Error('无法切分代码');
+      status.textContent = '加载 BPL 引擎…';
+      const m = await getMod();
+      status.textContent = '从右到左逐步求值…';
+      let step = 0;
+      // 从最右节点开始，每次往左扩一个节点
+      for(let i = nodes.length - 1; i >= 0; i--){
+        const start = nodes[i].start;
+        const end = nodes[nodes.length - 1].end;
+        const slice = code.slice(start, end);
+        step++;
+        const div = document.createElement('div');
+        div.className = 'step';
+        div.innerHTML = `<span class="n">#${step}</span><span class="src"></span><span class="res"></span>`;
+        div.querySelector('.src').textContent = slice;
+        const resSpan = div.querySelector('.res');
+        const out = await runSlice(m, slice);
+        if(out === null){
+          div.classList.add('skip');
+          resSpan.textContent = '→ （此片段暂不可单独求值，跳过）';
+        }else{
+          resSpan.textContent = '→ ' + (out || '∅');
+        }
+        box.appendChild(div);
+        await new Promise(r => setTimeout(r, 50));
+      }
+      status.textContent = '完成。';
+    }catch(e){
+      status.textContent = '出错：' + e;
+    }
+  };
+  document.getElementById('showTree').onclick = () => {
+    const t = document.getElementById('tree');
+    t.style.display = t.style.display === 'none' ? 'block' : 'none';
+  };
+</script>
+</body>
+</html>

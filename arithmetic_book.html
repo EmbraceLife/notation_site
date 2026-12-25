@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arithmetic · Kenneth E. Iverson · 书阅读模式</title>
+<style>
+#rail { position: fixed; top: 0; right: 0; bottom: 0; width: 320px; max-width: 86vw;
+  background: #faf8f2; border-left: 1px solid #d8d2c4; box-shadow: -8px 0 28px rgba(0,0,0,.08);
+  transform: translateX(102%); transition: transform .3s ease; z-index: 900; overflow-y: auto; }
+#rail.open { transform: translateX(0); }
+#rail .rail-inner { padding: 22px 18px 40px; }
+#rail .rail-title { font-size: 13px; letter-spacing: .08em; color: #8a8070; text-transform: uppercase;
+  margin: 0 0 14px; border-bottom: 1px solid #e5dfd1; padding-bottom: 10px; }
+#rail .rail-btn { display: block; text-decoration: none; padding: 11px 12px; margin-bottom: 6px;
+  border-radius: 10px; border: 1px solid #e5dfd1; background: #fff; transition: all .15s; }
+#rail .rail-btn:hover { border-color: #b9a583; background: #fffdf7; }
+#rail .rail-btn.active { background: #2c3e50; border-color: #2c3e50; }
+#rail .rail-btn.active .rb-title { color: #fff; }
+#rail .rail-btn.active .rb-sub { color: #cfd8de; }
+#rail .rb-title { font-size: 15px; font-weight: 700; color: #2c3e50; display: block; }
+#rail .rb-sub { font-size: 11.5px; color: #9a927f; display: block; margin-top: 2px; }
+#rail .rb-now { font-size: 10.5px; color: #8a8070; display: block; margin-top: 3px; letter-spacing: .05em; }
+#rail .rail-btn.active .rb-now { color: #b8c6ce; }
+/* ---- 子菜单分组 ---- */
+#rail .rail-group { margin-bottom: 6px; }
+#rail .rail-group .rail-sub { display: none; margin: 2px 0 8px 18px; border-left: 2px solid #e5dfd1;
+  padding-left: 10px; }
+#rail .rail-group.open .rail-sub { display: block; }
+#rail .rail-group.open > .rail-btn.rail-parent { background: #2c3e50; border-color: #2c3e50; }
+#rail .rail-group.open > .rail-btn.rail-parent .rb-title { color: #fff; }
+#rail .rail-group.open > .rail-btn.rail-parent .rb-sub { color: #cfd8de; }
+#rail .rail-btn.rail-parent { cursor: pointer; }
+#rail .rb-caret { float: right; color: #a3967a; font-size: 12px; line-height: 1.4; margin-left: 6px;
+  transition: transform .15s; }
+#rail .rail-group.open > .rail-btn.rail-parent .rb-caret { color: #cfd8de; transform: rotate(90deg); }
+#rail .rail-btn.rail-child { padding: 5px 9px; margin-bottom: 3px; margin-left: 4px; }
+#rail .rail-btn.rail-child .rb-title { font-size: 12.5px; }
+#rail .rail-btn.rail-child .rb-sub { font-size: 10.5px; }
+#rail .rail-btn.rail-child .rb-now { display: none; }
+#rail .rail-group.open > .rail-btn.rail-parent .rb-now { color: #b8c6ce; }
+#rail-handle { position: fixed; top: 50%; right: 0; transform: translateY(-50%); z-index: 950;
+  width: 20px; height: 64px; background: rgba(44,62,80,.82); color: #fff; border-radius: 10px 0 0 10px;
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+  font-size: 13px; user-select: none; box-shadow: -2px 0 8px rgba(0,0,0,.12); }
+#rail-handle:hover { background: #2c3e50; }
+#rail-hot { position: fixed; top: 0; right: 0; bottom: 0; width: 9px; z-index: 890; }
+#rail-scrim { position: fixed; inset: 0; background: rgba(20,20,20,.25); z-index: 895;
+  opacity: 0; pointer-events: none; transition: opacity .3s; }
+#rail.open ~ #rail-scrim { opacity: 1; pointer-events: auto; }
+
+
+/* ===== 书阅读页（左侧章节导航 + 中间 iframe）===== */
+#book-rail { position: fixed; top: 0; left: 0; bottom: 0; width: 300px; background: #f6f1e7;
+  border-right: 1px solid #d9d2c2; overflow-y: auto; z-index: 50; }
+#book-rail .book-title { padding: 18px 16px 12px; border-bottom: 1px solid #e3dccb; }
+#book-rail .book-title b { font-size: 16px; color: #3a3329; letter-spacing: .5px; display: block; }
+#book-rail .book-title .bk-sub { font-size: 11.5px; color: #8b7f6a; margin-top: 3px; display: block; }
+#book-rail .bk-nav { padding: 10px; }
+#book-rail .ch-group { margin-bottom: 8px; }
+#book-rail .ch-btn { width: 100%; display: flex; align-items: center; gap: 8px; text-align: left;
+  background: #ece5d6; border: 1px solid #d8cfb9; border-radius: 8px; padding: 9px 11px; cursor: pointer; }
+#book-rail .ch-btn:hover { background: #e4dbc8; }
+#book-rail .ch-btn.open { background: #d8ccb2; border-color: #b9a583; }
+#book-rail .ch-caret { font-size: 10px; color: #8b7f6a; width: 12px; transition: transform .15s; }
+#book-rail .ch-btn.open .ch-caret { transform: rotate(180deg); }
+#book-rail .ch-t { display: flex; flex-direction: column; }
+#book-rail .ch-title { font-size: 13.5px; color: #3a3329; font-weight: 600; }
+#book-rail .ch-sub { font-size: 10.5px; color: #8b7f6a; margin-top: 2px; }
+#book-rail .sec-list { display: none; margin: 5px 0 6px 14px; border-left: 2px solid #d8cfb9;
+  padding-left: 10px; }
+#book-rail .sec-list.open { display: block; }
+#book-rail .sec-list-hd { font-size: 10px; color: #a2957e; margin: 2px 0 6px; letter-spacing: .5px; }
+#book-rail .grp-group { margin: 2px 0 8px; }
+#book-rail .grp-btn { width: 100%; display: flex; align-items: center; gap: 6px; text-align: left;
+  background: #efe9db; border: 1px solid #ddd4c0; border-radius: 7px; padding: 6px 9px;
+  cursor: pointer; font-size: 12px; color: #4a4233; }
+#book-rail .grp-btn:hover { background: #e7dec9; }
+#book-rail .grp-btn.open { background: #e0d5bd; border-color: #c3b291; }
+#book-rail .grp-caret { font-size: 10px; color: #9b8e76; width: 10px; transition: transform .15s; }
+#book-rail .grp-btn.open .grp-caret { transform: rotate(90deg); }
+#book-rail .grp-t { line-height: 1.3; }
+#book-rail .grp-cnt { font-size: 10px; color: #a2957e; }
+#book-rail .grp-list { display: none; margin: 4px 0 4px 12px; border-left: 1px solid #ddd4c0;
+  padding-left: 8px; }
+#book-rail .grp-list.open { display: block; }
+#book-rail .grp-list-hd { font-size: 10px; color: #a2957e; margin: 3px 0 4px; letter-spacing: .3px; }
+#book-rail .sec-btn { display: flex; align-items: baseline; gap: 6px; padding: 4px 8px; margin: 2px 0;
+  border-radius: 6px; text-decoration: none; font-size: 12px; color: #5c5344; }
+#book-rail .sec-btn:hover { background: #e8e0cf; color: #3a3329; }
+#book-rail .sec-btn.active { background: #f0e6d6; color: #b4512a; font-weight: 600; box-shadow: inset 2px 0 0 #b4512a; }
+#book-rail .sec-no-sm { font-size: 10px; color: #a2957e; min-width: 14px; }
+#book-rail .sec-txt { line-height: 1.35; }
+#book-main { position: fixed; top: 0; left: 300px; right: 0; bottom: 0; z-index: 40; }
+#book-main iframe { width: 100%; height: 100%; border: 0; background: #fffdf7; }
+
+
+
+/* 逐步执行 explain 区域 */
+.run-explain{margin-top:10px;border-top:1px dashed #d8c9a8;padding-top:10px}
+.run-explain-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.run-explain-head .label{font-size:13px;color:#8a7a55;font-weight:700}
+.explain-btn{font-size:13px;padding:4px 14px;border:0;border-radius:6px;background:#6b8e4e;color:#fff;cursor:pointer;font-weight:700}
+.explain-btn:hover{background:#5a7a40}
+.explain-editor{width:100%;min-height:60px;box-sizing:border-box;font-family:"APL385 Unicode",Menlo,Consolas,monospace;font-size:14px;line-height:1.6;background:#fff;color:#222;border:1px solid #cdbb96;border-radius:8px;padding:8px 10px;resize:vertical;white-space:pre}
+.explain-editor:focus{outline:2px solid #9ab87a}
+.explain-status{font-size:12px;color:#8a7a55}
+.explain-step{display:flex;gap:8px;align-items:baseline;padding:4px 8px;border-bottom:1px dotted #e3d4ae;font-family:Menlo,Consolas,monospace;font-size:13px}
+.explain-step:last-child{border-bottom:0}
+.explain-step .n{color:#6b8e4e;width:22px;flex:none;font-size:11px}
+.explain-step .src{color:#5a4a22;flex:1;white-space:pre-wrap;word-break:break-all}
+.explain-step .res{color:#2a5a2a;white-space:pre-wrap;word-break:break-all}
+.explain-step.skip{opacity:.4}
+.explain-step.skip .res{color:#999}
+.explain-out{margin-top:6px;border:1px solid #d3e0b8;border-radius:8px;background:#f8faf4;padding:6px 0;display:none}
+.explain-out.show{display:block}
+.explain-switch{position:relative;display:inline-block;width:36px;height:20px;flex:none}
+.explain-switch input{opacity:0;width:0;height:0}
+.explain-switch .slider{position:absolute;cursor:pointer;inset:0;background:#ccc;border-radius:20px;transition:.2s}
+.explain-switch .slider:before{position:absolute;content:"";height:14px;width:14px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.2s}
+.explain-switch input:checked + .slider{background:#6b8e4e}
+.explain-switch input:checked + .slider:before{transform:translateX(16px)}
+.explain-mode-label{font-size:12px;color:#6b8e4e;font-weight:700;min-width:36px}
+
+
+/* Notation 代码搜索 */
+.nsearch-fab{position:fixed;top:12px;right:12px;z-index:9999;display:flex;align-items:center;gap:6px}
+.nsearch-fab input{width:220px;padding:6px 10px;border:1px solid #cdbb96;border-radius:18px;font-size:13px;background:#fff;color:#222;outline:none}
+.nsearch-fab input:focus{border-color:#6b8e4e;box-shadow:0 0 0 2px rgba(107,142,78,.2)}
+.nsearch-fab button{padding:6px 14px;border:0;border-radius:18px;background:#6b8e4e;color:#fff;font-size:13px;cursor:pointer;font-weight:700}
+.nsearch-fab button:hover{background:#5a7a40}
+.nsearch-results{position:fixed;top:48px;right:12px;width:420px;max-height:70vh;overflow-y:auto;background:#fff;border:1px solid #cdbb96;border-radius:10px;box-shadow:0 4px 20px rgba(0,0,0,.15);z-index:9999;display:none;padding:8px}
+.nsearch-results.show{display:block}
+.nsearch-results .nsearch-title{font-size:13px;font-weight:700;color:#8a7a55;padding:4px 8px;border-bottom:1px solid #eee}
+.nsearch-item{padding:8px;border-bottom:1px dotted #e3d4ae;cursor:pointer}
+.nsearch-item:hover{background:#f8faf4}
+.nsearch-item .ctx{font-size:12px;color:#6b8e4e;font-weight:700;margin-bottom:2px}
+.nsearch-item .code{font-family:Menlo,Consolas,monospace;font-size:12px;color:#5a4a22;white-space:pre-wrap;word-break:break-all;max-height:60px;overflow:hidden}
+.nsearch-item .file{font-size:11px;color:#999;margin-top:2px}
+.nsearch-empty{padding:16px;text-align:center;color:#999;font-size:13px}
+
+.nsearch-footer{padding:6px 8px;font-size:11px;color:#999;border-top:1px solid #eee;text-align:right}
+</style>
+</head>
+<body style="margin:0;padding:0;background:#fffdf7;">
+<aside id="book-rail">
+  <div class="book-title"><b>Arithmetic</b><span class="bk-sub">Kenneth E. Iverson · © 2002 Jsoftware Inc.<br>中英对照 · 章节按需加载</span></div>
+  <div class="bk-nav">
+<div class="ch-group"><button class="ch-btn open" type="button" data-file="arithmetic.html" data-sections="10"><span class="ch-caret">▾</span><span class="ch-t"><span class="ch-title">前言 Preface</span><span class="ch-sub">Kenneth E. Iverson · 前言 · 10 口 bite · 含 Preface 小结</span></span></button><div class="sec-list open"><div class="sec-list-hd">本部分 10 个 section</div>
+<a class="sec-btn" href="#" data-file="arithmetic.html" data-anchor="bite-1"><span class="sec-no-sm">B1</span><span class="sec-txt">《算术》 肯尼斯·E·艾弗森 版权所有 © 2002 Jsoftware</span></a>
+<a class="sec-btn" href="#" data-file="arithmetic.html" data-anchor="bite-2"><span class="sec-no-sm">B2</span><span class="sec-txt">算术是数学最基本的话题。根据《美国传统词典》[1] 的说法，它讲的是"整</span></a>
+<a class="sec-btn" href="#" data-file="arithmetic.html" data-anchor="bite-3"><span class="sec-no-sm">B3</span><span class="sec-txt">这本书与其他讲算术的著作相比，在几个方面有所不同：</span></a>
+<a class="sec-btn" href="#" data-file="arithmetic.html" data-anchor="bite-4"><span class="sec-no-sm">B4</span><span class="sec-txt">它给出了简单而精确的定义——计数数（counting numbers，也</span></a>
+<a class="sec-btn" href="#" data-file="arithmetic.html" data-anchor="bite-5"><span class="sec-no-sm">B5</span><span class="sec-txt">它使用简单而精确、能在计算机上执行的记号（notation），让读者可以</span></a>
+<a class="sec-btn" href="#" data-file="arithmetic.html" data-anchor="bite-6"><span class="sec-no-sm">B6</span><span class="sec-txt">它在简单的场景里引入并大量使用基本的数学概念——比如向量（vectors</span></a>
+<a class="sec-btn" href="#" data-file="arithmetic.html" data-anchor="bite-7"><span class="sec-no-sm">B7</span><span class="sec-txt">它强调用 Lakatos（拉卡托斯）的精神来学习——先猜想，再推测、再批</span></a>
+<a class="sec-btn" href="#" data-file="arithmetic.html" data-anchor="bite-8"><span class="sec-no-sm">B8</span><span class="sec-txt">这本书的主旨，最好的体会方式是把它和 Felix Klein（菲利克斯·</span></a>
+<a class="sec-btn" href="#" data-file="arithmetic.html" data-anchor="bite-9"><span class="sec-no-sm">B9</span><span class="sec-txt">和 Klein 一样，我不跑题去讨论这些主题有多么重要，而是把这件事留给</span></a>
+<a class="sec-btn" href="#" data-file="arithmetic.html" data-anchor="bite-10"><span class="sec-no-sm">B10</span><span class="sec-txt">前言读完了，现在把它收拢成几句最重要的话。 **前言在讲什么（一句话）*</span></a>
+</div></div>
+<div class="ch-group"><button class="ch-btn" type="button" data-file="arithmetic_ch1.html" data-sections="6"><span class="ch-caret">▾</span><span class="ch-t"><span class="ch-title">第 1 章 Introduction</span><span class="ch-sub">Kenneth E. Iverson · Introduction · 十节：计数数 · 整数 · 逆运算 · 定义域 · 名词与动词 · 代词与谚语 · 连接词 · 加法与减法 · 动词表 · 关系</span></span></button><div class="sec-list"><div class="sec-list-hd">共 57 个 section · 10 节</div>
+<div class="grp-group"><button class="grp-btn" type="button" data-file="arithmetic_ch1.html" data-sections="8"><span class="grp-caret">▸</span><span class="grp-t">第一节 计数数（Counting Numbers） <span class="grp-cnt">（8 段）</span></span></button><div class="grp-list"><div class="grp-list-hd">本节 8 个段落</div>
+<a class="sec-btn" href="#" data-file="arithmetic_ch1.html" data-anchor="bite-1"><span class="sec-no-sm">B1</span><span class="sec-txt">第一章 引言 第一节 计数数（Counting Numbers） （co</span></a>
+<a class="sec-btn" href="#" data-file="arithmetic_ch1.html" data-anchor="bite-2"><span class="sec-no-sm">B2</span><span class="sec-txt">列表 1 2 3 4 5 6 7 8 9 10 11 12 展示了头十二</span></a>
+<a class="sec-btn" href="#" data-file="arithmetic_ch1.html" data-anchor="bite-3"><span class="sec-no-sm">B3</span><span class="sec-txt">1. 计数数会永远延续下去吗？ 2. 在第一个计数数（也就是 1）之前，</span></a>
+<a class="sec-btn" href="#" data-file="arithmetic_ch1.html" data-anchor="bite-4"><span class="sec-no-sm">B4</span><span class="sec-txt">这些问题在一个世纪前由皮亚诺（Peano）给出了回答。他一开始引入了一个</span></a>
+<a class="sec-btn" href="#" data-file="arithmetic_ch1.html" data-anchor="bite-5"><span class="sec-no-sm">B5</span><span class="sec-txt">我们用符号 ≥ 来表示后继运算（汉字写“进”；书里的原记号是 >:，两个</span></a>
+<a class="sec-btn" href="#" data-file="arithmetic_ch1.html" data-anchor="bite-6"><span class="sec-no-sm">B6</span><span class="sec-txt">上面这些就是"和电脑对话"的例子。因为这里（以及整本书）使用的记号，可以</span></a>
+<a class="sec-btn" href="#" data-file="arithmetic_ch1.html" data-anchor="bite-7"><span class="sec-no-sm">B7</span><span class="sec-txt">第二章 算术 存在最后一个、或者说最大的计数数吗？ 皮亚诺的回答是：每一</span></a>
+<a class="sec-btn" href="#" data-file="arithmetic_ch1.html" data-anchor="bite-8"><span class="sec-no-sm">B8</span><span class="sec-txt">第一节读完了，现在把它收拢成几句最重要的话。 **这一节在做什么（一句话</span></a>
+</div></div>
+<div class="grp-group"><button class="grp-btn" type="button" data-file="arithmetic_ch1_secB.html" data-sections="7"><span class="grp-caret">▸</span><span class="grp-t">第二节 Integers（整数） <span class="grp-cnt">（7 段）</span></span></button><div class="grp-list"><div class="grp-list-hd">本节 7 个段落</div>
+<a class="sec-btn" href="#" data-file="arithmetic_ch1_secB.html" data-anchor="bite-1"><span class="sec-no-sm">B1</span><span class="sec-txt">第一章 引言 第二节 整数（Integers） （上一节我们认识了计数数</span></a>
+<a class="sec-btn" href="#" data-file="arithmetic_ch1_secB.html" data-anchor="bite-2"><span class="sec-no-sm">B2</span><span class="sec-txt">因为 7 是 6 的后继，所以我们也可以说，6 是 7 的前驱（pred</span></a>
+<a class="sec-btn" href="#" data-file="arithmetic_ch1_secB.html" data-anchor="bite-3"><span class="sec-no-sm">B3</span><span class="sec-txt">如果前驱运算（像后继一样）也能用在所有计数数上，那会很方便。但是，1 是</span></a>
+<a class="sec-btn" href="#" data-file="arithmetic_ch1_secB.html" data-anchor="bite-4"><span class="sec-no-sm">B4</span><span class="sec-txt">这个更大的数的集合叫做整数（integers），它包含零（0），也包含负</span></a>
+<a class="sec-btn" href="#" data-file="arithmetic_ch1_secB.html" data-anchor="bite-5"><span class="sec-no-sm">B5</span><span class="sec-txt">养成一个好习惯很有帮助：遇到新的专业术语，就去一本好词典里查一查；就算这</span></a>
+<a class="sec-btn" href="#" data-file="arithmetic_ch1_secB.html" data-anchor="bite-6"><span class="sec-no-sm">B6</span><span class="sec-txt">同样地，第一节用到的 infinite（无穷）这个词，你会发现它的意思是</span></a>
+<a class="sec-btn" href="#" data-file="arithmetic_ch1_secB.html" data-anchor="bite-7"><span class="sec-no-sm">B7</span><span class="sec-txt">第二节读完了，现在把它收拢成几句最重要的话。 **这一节在做什么（一句话</span></a>
+</div></div>
+<div class="grp-group"><button class="grp-btn" type="button" data-file="arithmetic_ch1_secC.html" data-sections="4"><span class="grp-caret">▸</span><span class="grp-t">第三节 Inverses（逆运算） <span class="grp-cnt">（4 段）</span></span></button><div class="grp-list"><div class="grp-list-hd">本节 4 个段落</div>
+<a class="sec-btn" href="#" data-file="arithmetic_ch1_secC.html" data-anchor="bite-1"><span class="sec-no-sm">B1</span><span class="sec-txt">第一章 引言 第三节 逆运算（Inverses） （"逆运算"（inve</span></a>
+<a class="sec-btn" href="#" data-file="arithmetic_ch1_secC.html" data-anchor="bite-2"><span class="sec-no-sm">B2</span><span class="sec-txt">前驱运算（BPL 符号 ≤，汉字“退”，每次减 1；书里写作 <:）被称</span></a>
+<a class="sec-btn" href="#" data-file="arithmetic_ch1_secC.html" data-anchor="bite-3"><span class="sec-no-sm">B3</span><span class="sec-txt">在最开始的定义里，后继只用在计数数（counting numbers，1</span></a>
+<a class="sec-btn" href="#" data-file="arithmetic_ch1_secC.html" data-anchor="bite-4"><span class="sec-no-sm">B4</span><span class="sec-txt">第三节读完了，现在把它收拢成几句最重要的话。 **这一节在做什么（一句话</span></a>
+</div></div>
+<div class="grp-group"><button class="grp-btn" type="button" data-file="arithmetic_ch1_secD.html" data-sections="4"><span class="grp-caret">▸</span><span class="grp-t">第四节 Domains（定义域） <span class="grp-cnt">（4 段）</span></span></button><div class="grp-list"><div class="grp-list-hd">本节 4 个段落</div>
+<a class="sec-btn" href="#" data-file="arithmetic_ch1_secD.html" data-anchor="bite-1"><span class="sec-no-sm">B1</span><span class="sec-txt">第一章 引言 第四节 定义域（Domains） （"定义域"（domai</span></a>
+<a class="sec-btn" href="#" data-file="arithmetic_ch1_secD.html" data-anchor="bite-2"><span class="sec-no-sm">B2</span><span class="sec-txt">A 节定义的后继 ≥（汉字“进”，书里写作 >:）只作用在计数数上，这些</span></a>
+<a class="sec-btn" href="#" data-file="arithmetic_ch1_secD.html" data-anchor="bite-3"><span class="sec-no-sm">B3</span><span class="sec-txt">我们会发现，引进更多运算（比如"加倍"的逆）还需要进一步扩大定义域。不过</span></a>
+<a class="sec-btn" href="#" data-file="arithmetic_ch1_secD.html" data-anchor="bite-4"><span class="sec-no-sm">B4</span><span class="sec-txt">第四节读完了，现在把它收拢成几句最重要的话。 **这一节在做什么（一句话</span></a>
+</div></div>
+<div class="grp-group"><button class="grp-btn" type="button" data-file="arithmetic_ch1_secE.html" data-sections="4"><span class="grp-caret">▸</span><span class="grp-t">第五节 Nouns and Verbs（名词与动词） <span class="grp-cnt">（4 段）</span></span></button><div class="grp-list"><div class="grp-list-hd">本节 4 个段落</div>
+<a class="sec-btn" href="#" data-file="arithmetic_ch1_secE.html" data-anchor="bite-1"><span class="sec-no-sm">B1</span><span class="sec-txt">第一章 引言 第五节 名词与动词（Nouns and Verbs） （英</span></a>
+<a class="sec-btn" href="#" data-file="arithmetic_ch1_secE.html" data-anchor="bite-2"><span class="sec-no-sm">B2</span><span class="sec-txt">后继运算 ≥（汉字“进”，每次加 1；书里写作 >:）可以说成是“作用于</span></a>
+<a class="sec-btn" href="#" data-file="arithmetic_ch1_secE.html" data-anchor="bite-3"><span class="sec-no-sm">B3</span><span class="sec-txt">我们很快就会看到，"动词"和"名词"这两个说法会引出更多重要的类比——和</span></a>
+<a class="sec-btn" href="#" data-file="arithmetic_ch1_secE.html" data-anchor="bite-4"><span class="sec-no-sm">B4</span><span class="sec-txt">第五节读完了，现在把它收拢成几句最重要的话。 **这一节在做什么（一句话</span></a>
+</div></div>
+<div class="grp-group"><button class="grp-btn" type="button" data-file="arithmetic_ch1_secF.html" data-sections="5"><span class="grp-caret">▸</span><span class="grp-t">第六节 Pronouns and Proverbs（代词与谚语） <span class="grp-cnt">（5 段）</span></span></button><div class="grp-list"><div class="grp-list-hd">本节 5 个段落</div>
+<a class="sec-btn" href="#" data-file="arithmetic_ch1_secF.html" data-anchor="bite-1"><span class="sec-no-sm">B1</span><span class="sec-txt">第一章 引言 第六节 代词与谚语（Pronouns and Prover</span></a>
+<a class="sec-btn" href="#" data-file="arithmetic_ch1_secF.html" data-anchor="bite-2"><span class="sec-no-sm">B2</span><span class="sec-txt">it（它）是英语里的代词——代词就是"代替名字的词"。看一段用上 it</span></a>
+<a class="sec-btn" href="#" data-file="arithmetic_ch1_secF.html" data-anchor="bite-3"><span class="sec-no-sm">B3</span><span class="sec-txt">英语里的代词少得可怜：it（它）、he（他）、she（她）……两只手数得</span></a>
+<a class="sec-btn" href="#" data-file="arithmetic_ch1_secF.html" data-anchor="bite-4"><span class="sec-no-sm">B4</span><span class="sec-txt">谚语（proverb）站在**动词**的位置上——就像代词站在**名词*</span></a>
+<a class="sec-btn" href="#" data-file="arithmetic_ch1_secF.html" data-anchor="bite-5"><span class="sec-no-sm">B5</span><span class="sec-txt">第六节读完了，现在把它收拢成几句最重要的话。 **这一节在做什么（一句话</span></a>
+</div></div>
+<div class="grp-group"><button class="grp-btn" type="button" data-file="arithmetic_ch1_secG.html" data-sections="7"><span class="grp-caret">▸</span><span class="grp-t">第七节 Conjunctions（连接词） <span class="grp-cnt">（7 段）</span></span></button><div class="grp-list"><div class="grp-list-hd">本节 7 个段落</div>
+<a class="sec-btn" href="#" data-file="arithmetic_ch1_secG.html" data-anchor="bite-1"><span class="sec-no-sm">B1</span><span class="sec-txt">第一章 引言 第七节 连接词（Conjunctions） （英语课上我们</span></a>
+<a class="sec-btn" href="#" data-file="arithmetic_ch1_secG.html" data-anchor="bite-2"><span class="sec-no-sm">B2</span><span class="sec-txt">"跑和躲"（Run and hide）这句话，说的是**先跑、再躲**两</span></a>
+<a class="sec-btn" href="#" data-file="arithmetic_ch1_secG.html" data-anchor="bite-3"><span class="sec-no-sm">B3</span><span class="sec-txt">再试一个"串着做"： 书里给这个运算起名 identity：identi</span></a>
+<a class="sec-btn" href="#" data-file="arithmetic_ch1_secG.html" data-anchor="bite-4"><span class="sec-no-sm">B4</span><span class="sec-txt">别看恒等这个动词"什么都没做"，它可重要了——重要到要给它一个**专属符</span></a>
+<a class="sec-btn" href="#" data-file="arithmetic_ch1_secG.html" data-anchor="bite-5"><span class="sec-no-sm">B5</span><span class="sec-txt">要是想要"第十二个后继"（加 12），难道要把 @ 连写十二遍？那也太累</span></a>
+<a class="sec-btn" href="#" data-file="arithmetic_ch1_secG.html" data-anchor="bite-6"><span class="sec-no-sm">B6</span><span class="sec-txt">书里管 ^: 叫**幂连接词**（power conjunction），</span></a>
+<a class="sec-btn" href="#" data-file="arithmetic_ch1_secG.html" data-anchor="bite-7"><span class="sec-no-sm">B7</span><span class="sec-txt">第七节读完了，现在把它收拢成几句最重要的话。 **这一节在做什么（一句话</span></a>
+</div></div>
+<div class="grp-group"><button class="grp-btn" type="button" data-file="arithmetic_ch1_secH.html" data-sections="6"><span class="grp-caret">▸</span><span class="grp-t">第八节 Addition and Subtraction（加法与减法） <span class="grp-cnt">（6 段）</span></span></button><div class="grp-list"><div class="grp-list-hd">本节 6 个段落</div>
+<a class="sec-btn" href="#" data-file="arithmetic_ch1_secH.html" data-anchor="bite-1"><span class="sec-no-sm">B1</span><span class="sec-txt">第一章 引言 第八节 加法与减法（Addition and Subtra</span></a>
+<a class="sec-btn" href="#" data-file="arithmetic_ch1_secH.html" data-anchor="bite-2"><span class="sec-no-sm">B2</span><span class="sec-txt">上一节的例子其实藏着一个大发现：**只要 n 是任意一个计数数，那么 (</span></a>
+<a class="sec-btn" href="#" data-file="arithmetic_ch1_secH.html" data-anchor="bite-3"><span class="sec-no-sm">B3</span><span class="sec-txt">动手试一试。先起两个名字： n ← 5：n 就是 5（汉字版"n 是 5</span></a>
+<a class="sec-btn" href="#" data-file="arithmetic_ch1_secH.html" data-anchor="bite-4"><span class="sec-no-sm">B4</span><span class="sec-txt">发现了吗？"进 n 次"这个绕口令，其实有个更简短、更眼熟的写法——直接</span></a>
+<a class="sec-btn" href="#" data-file="arithmetic_ch1_secH.html" data-anchor="bite-5"><span class="sec-no-sm">B5</span><span class="sec-txt">最后两个例子（abc+n 和 abc-n）把**平时常用的加减法记号**</span></a>
+<a class="sec-btn" href="#" data-file="arithmetic_ch1_secH.html" data-anchor="bite-6"><span class="sec-no-sm">B6</span><span class="sec-txt">第八节读完了，现在把它收拢成几句最重要的话。 **这一节在做什么（一句话</span></a>
+</div></div>
+<div class="grp-group"><button class="grp-btn" type="button" data-file="arithmetic_ch1_secI.html" data-sections="6"><span class="grp-caret">▸</span><span class="grp-t">第九节 Verb Tables（动词表） <span class="grp-cnt">（6 段）</span></span></button><div class="grp-list"><div class="grp-list-hd">本节 6 个段落</div>
+<a class="sec-btn" href="#" data-file="arithmetic_ch1_secI.html" data-anchor="bite-1"><span class="sec-no-sm">B1</span><span class="sec-txt">第一章 引言 第九节 动词表（Verb Tables） （乘法表你肯定见</span></a>
+<a class="sec-btn" href="#" data-file="arithmetic_ch1_secI.html" data-anchor="bite-2"><span class="sec-no-sm">B2</span><span class="sec-txt">两串数可以相加、相减，就像下面这样。先起两个名字： a ← 0 1 2</span></a>
+<a class="sec-btn" href="#" data-file="arithmetic_ch1_secI.html" data-anchor="bite-3"><span class="sec-no-sm">B3</span><span class="sec-txt">光会"对齐相加"还不够，还有个更气派的玩法——**加法表**（书里写作</span></a>
+<a class="sec-btn" href="#" data-file="arithmetic_ch1_secI.html" data-anchor="bite-4"><span class="sec-no-sm">B4</span><span class="sec-txt">上面两个例子（a +/ b 和 a +/ a）是**加法表**：把第一个</span></a>
+<a class="sec-btn" href="#" data-file="arithmetic_ch1_secI.html" data-anchor="bite-5"><span class="sec-no-sm">B5</span><span class="sec-txt">光有一片数字，怎么知道哪行是哪串数碰出来的？书里教了一个**标注的方法*</span></a>
+<a class="sec-btn" href="#" data-file="arithmetic_ch1_secI.html" data-anchor="bite-6"><span class="sec-no-sm">B6</span><span class="sec-txt">第九节读完了，现在把它收拢成几句最重要的话。 **这一节在做什么（一句话</span></a>
+</div></div>
+<div class="grp-group"><button class="grp-btn" type="button" data-file="arithmetic_ch1_secJ.html" data-sections="6"><span class="grp-caret">▸</span><span class="grp-t">第十节 Relations（关系） <span class="grp-cnt">（6 段）</span></span></button><div class="grp-list"><div class="grp-list-hd">本节 6 个段落</div>
+<a class="sec-btn" href="#" data-file="arithmetic_ch1_secJ.html" data-anchor="bite-1"><span class="sec-no-sm">B1</span><span class="sec-txt">第一章 引言 第十节 关系（Relations） （"关系"这个词你可能</span></a>
+<a class="sec-btn" href="#" data-file="arithmetic_ch1_secJ.html" data-anchor="bite-2"><span class="sec-no-sm">B2</span><span class="sec-txt">任意两个整数 a 和 b，它们之间的关系就这么简单几种：a 在 b 前面</span></a>
+<a class="sec-btn" href="#" data-file="arithmetic_ch1_secJ.html" data-anchor="bite-3"><span class="sec-no-sm">B3</span><span class="sec-txt">光比单个的数不过瘾，来试试**整串数**比大小。先起两个名字： a ←</span></a>
+<a class="sec-btn" href="#" data-file="arithmetic_ch1_secJ.html" data-anchor="bite-4"><span class="sec-no-sm">B4</span><span class="sec-txt">还记得 I 节那个"两串数碰一碰、织成一张表"的 ⊗（汉字"表"）吗？关</span></a>
+<a class="sec-btn" href="#" data-file="arithmetic_ch1_secJ.html" data-anchor="bite-5"><span class="sec-no-sm">B5</span><span class="sec-txt">书里说：结果 1 表示"这个关系成立"，0 表示"不成立"；把 1 和</span></a>
+<a class="sec-btn" href="#" data-file="arithmetic_ch1_secJ.html" data-anchor="bite-6"><span class="sec-no-sm">B6</span><span class="sec-txt">第十节读完了，现在把它收拢成几句最重要的话。 **这一节在做什么（一句话</span></a>
+</div></div>
+</div></div>
+  </div>
+</aside>
+<main id="book-main">
+  <iframe id="book-frame" data-file="arithmetic.html" src="arithmetic.html"
+    title="Arithmetic 章节内容"></iframe>
+</main>
+<aside id="rail" aria-label="站点导航">
+  <div class="rail-inner">
+    <p class="rail-title">Pages · 站点页面</p>
+<a class="rail-btn" href="why_bpl_irresistable.html" data-file="why_bpl_irresistable.html"><span class="rb-title">为什么 BPL 如此特别</span><span class="rb-sub">Why BPL is irresistible to me · 思想介绍</span><span class="rb-now"></span></a>
+<a class="rail-btn" href="index.html" data-file="index.html"><span class="rb-title">Notation as a Tool of Thought</span><span class="rb-sub">Iverson 双语精读 · 131 口 bite</span><span class="rb-now"></span></a>
+<a class="rail-btn" href="arithmetic_book.html" data-file="arithmetic_book.html"><span class="rb-title">Arithmetic（Iverson 2002）</span><span class="rb-sub">书阅读模式 · 左侧章节导航 · 按需加载</span><span class="rb-now"></span></a>
+<a class="rail-btn" href="Summon_BPL_Operators.html" data-file="Summon_BPL_Operators.html"><span class="rb-title">Summon BPL Operators</span><span class="rb-sub">99 个运算符词典 · 中英对照 · 发音/示例</span><span class="rb-now"></span></a>
+<a class="rail-btn" href="BPL_Study_Sessions.html" data-file="BPL_Study_Sessions.html"><span class="rb-title">BPL Study Sessions</span><span class="rb-sub">学习会话合集 · 英/中/代码</span><span class="rb-now"></span></a>
+<a class="rail-btn" href="BPL_Drawing_And_Animation.html" data-file="BPL_Drawing_And_Animation.html"><span class="rb-title">BPL 画图与动画</span><span class="rb-sub">算法组合 · 画图动画 · 双语/代码</span><span class="rb-now"></span></a>  </div>
+</aside>
+<div id="rail-hot"></div>
+<div id="rail-handle">›</div>
+<div id="rail-scrim"></div>
+<script>
+(function(){
+var ITEMS = [{"file": "why_bpl_irresistable.html", "title": "为什么 BPL 如此特别", "sub": "Why BPL is irresistible to me · 思想介绍"}, {"file": "index.html", "title": "Notation as a Tool of Thought", "sub": "Iverson 双语精读 · 131 口 bite"}, {"file": "arithmetic_book.html", "title": "Arithmetic（Iverson 2002）", "sub": "书阅读模式 · 左侧章节导航 · 按需加载"}, {"file": "Summon_BPL_Operators.html", "title": "Summon BPL Operators", "sub": "99 个运算符词典 · 中英对照 · 发音/示例"}, {"file": "BPL_Study_Sessions.html", "title": "BPL Study Sessions", "sub": "学习会话合集 · 英/中/代码"}, {"file": "BPL_Drawing_And_Animation.html", "title": "BPL 画图与动画", "sub": "算法组合 · 画图动画 · 双语/代码"}];
+var rail = document.getElementById("rail"), handle = document.getElementById("rail-handle"),
+    hot = document.getElementById("rail-hot"), scrim = document.getElementById("rail-scrim");
+var timers = null;
+function openRail(){ if(timers){ clearTimeout(timers); timers = null; } rail.classList.add("open"); }
+function closeRail(){ timers = setTimeout(function(){ rail.classList.remove("open"); }, 600); }
+hot.addEventListener("mouseenter", openRail);
+rail.addEventListener("mouseenter", openRail);
+rail.addEventListener("mouseleave", closeRail);
+handle.addEventListener("click", function(){ if(rail.classList.contains("open")){ rail.classList.remove("open"); } else { openRail(); } });
+scrim.addEventListener("click", function(){ rail.classList.remove("open"); });
+if (window.self !== window.top) {
+  ["rail","toc","toc-handle","toc-scrim"].forEach(function(id){
+    var el = document.getElementById(id); if (el) el.style.display = "none";
+  });
+}
+document.querySelectorAll("#rail .rail-parent").forEach(function(a){
+  a.addEventListener("click", function(e){
+    e.preventDefault();
+    var g = a.closest(".rail-group");
+    if(g){ g.classList.toggle("open"); }
+  });
+});
+var now = decodeURIComponent(location.pathname.split("/").pop() || "index.html");
+document.querySelectorAll("#rail .rail-btn").forEach(function(a){
+  if(a.getAttribute("data-file") === now || (now === "" && a.getAttribute("data-file") === "index.html")){
+    a.classList.add("active");
+    a.querySelector(".rb-now").textContent = "· 当前页面 ·";
+    var g = a.closest(".rail-group");
+    if(g){ g.classList.add("open"); }
+  }
+});
+})();
+</script>
+
+<script>
+(function(){
+  var rail = document.getElementById('book-rail');
+  var frame = document.getElementById('book-frame');
+  if (!rail || !frame) return;
+  var STATE_KEY = 'arith_book_state';
+  var curFile = frame.getAttribute('data-file') || 'arithmetic.html';
+  var curAnchor = '';
+  // —— 记忆：读取上次状态 ——
+  var saved = null;
+  try { saved = JSON.parse(localStorage.getItem(STATE_KEY) || 'null'); } catch(e){}
+  function saveState(){
+    var st = { file: curFile, anchor: curAnchor };
+    var chs = [], grps = [];
+    rail.querySelectorAll('.ch-btn').forEach(function(b, i){
+      if (b.nextElementSibling.classList.contains('open')) chs.push(i);
+    });
+    rail.querySelectorAll('.grp-btn').forEach(function(b, i){
+      if (b.nextElementSibling.classList.contains('open')) grps.push(i);
+    });
+    st.chOpen = chs; st.grpOpen = grps;
+    try { localStorage.setItem(STATE_KEY, JSON.stringify(st)); } catch(e){}
+  }
+  // 恢复：只还原最后激活的章节/小节（互斥），iframe 直接回到上次文件+锚点
+  if (saved && saved.file) {
+    collapseAllExcept(null, null);
+    curFile = saved.file;
+    curAnchor = saved.anchor || '';
+    frame.setAttribute('data-file', saved.file);
+    frame.src = saved.file + (curAnchor ? ('#' + curAnchor) : '');
+    var chs = rail.querySelectorAll('.ch-btn');
+    var grps = rail.querySelectorAll('.grp-btn');
+    if (saved.chOpen && saved.chOpen.length) {
+      var ci = saved.chOpen[saved.chOpen.length - 1];
+      if (chs[ci]) { chs[ci].classList.add('open'); chs[ci].nextElementSibling.classList.add('open'); chs[ci].dataset.loaded = '1'; }
+    }
+    if (saved.grpOpen && saved.grpOpen.length) {
+      var gi = saved.grpOpen[saved.grpOpen.length - 1];
+      if (grps[gi]) {
+        chs.forEach(function(b){
+          if (b.nextElementSibling.contains(grps[gi])) { b.classList.add('open'); b.nextElementSibling.classList.add('open'); b.dataset.loaded = '1'; }
+        });
+        grps[gi].classList.add('open');
+        grps[gi].nextElementSibling.classList.add('open');
+      }
+    }
+  }
+  // 互斥辅助：收起除 keepBtn（小节）/keepChBtn（章节）外的所有展开分支
+  function collapseAllExcept(keepBtn, keepChBtn){
+    rail.querySelectorAll('.ch-btn').forEach(function(b){
+      if (b !== keepChBtn) { b.classList.remove('open'); b.nextElementSibling.classList.remove('open'); }
+    });
+    rail.querySelectorAll('.grp-btn').forEach(function(b){
+      if (b !== keepBtn) { b.classList.remove('open'); b.nextElementSibling.classList.remove('open'); }
+    });
+  }
+  // 章节按钮：展开/收起 section 列表；与其他章节/小节互斥；首次展开时按需加载该章
+  rail.querySelectorAll('.ch-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var list = btn.nextElementSibling;
+      var willOpen = !list.classList.contains('open');
+      collapseAllExcept(null, willOpen ? btn : null);
+      if (willOpen) {
+        list.classList.add('open'); btn.classList.add('open');
+        if (!btn.dataset.loaded) {
+          curAnchor = '';
+          loadChapter(btn.dataset.file);
+          btn.dataset.loaded = '1';
+        }
+      }
+      saveState();
+    });
+  });
+  // 小节（group）按钮：展开/收起段落列表；与其他小节/章节互斥（只保留本小节所属章节）
+  rail.querySelectorAll('.grp-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var list = btn.nextElementSibling;
+      var willOpen = !list.classList.contains('open');
+      if (willOpen) {
+        var chBtn = null;
+        rail.querySelectorAll('.ch-btn').forEach(function(b){ if (b.nextElementSibling.contains(btn)) chBtn = b; });
+        collapseAllExcept(btn, chBtn);
+        list.classList.add('open'); btn.classList.add('open');
+        if (btn.dataset.file && btn.dataset.file !== curFile) {
+          curAnchor = '';
+          loadChapter(btn.dataset.file);
+        }
+      } else {
+        list.classList.remove('open'); btn.classList.remove('open');
+      }
+      saveState();
+    });
+  });
+  // section 链接：切换 iframe 并跳转锚点；只保留该 byte 所在章节/小节
+  // 注意：file:// 下 iframe 是跨源，禁止访问 contentWindow（SecurityError）。
+  // 统一用「设置 src 带 hash」：同章时 hash 导航（滚动锚点、不重载文档），跨章时加载新章节。
+  rail.querySelectorAll('.sec-btn').forEach(function(a){
+    a.addEventListener('click', function(e){
+      e.preventDefault();
+      curAnchor = a.dataset.anchor || '';
+      loadChapter(a.dataset.file, curAnchor);
+      collapseAllExcept(null, null);
+      rail.querySelectorAll('.ch-btn').forEach(function(b){
+        if (b.nextElementSibling.contains(a)) { b.classList.add('open'); b.nextElementSibling.classList.add('open'); }
+      });
+      rail.querySelectorAll('.grp-btn').forEach(function(b){
+        if (b.nextElementSibling.contains(a)) { b.classList.add('open'); b.nextElementSibling.classList.add('open'); }
+      });
+      saveState();
+    });
+  });
+  function loadChapter(file, anchor){
+    var target = anchor ? (file + '#' + anchor) : file;
+    frame.src = target;
+    if (file !== curFile) {
+      frame.setAttribute('data-file', file);
+      curFile = file;
+    }
+  }
+  // v56：iframe 内子页滚动时汇报当前中心卡 → 高亮左侧目录 + 自动展开所属章节/小节（互斥）
+  window.addEventListener('message', function(ev){
+    var d = ev.data;
+    /* v88：滚动自动跳转——子页在 #main 滚到边界时自导航到相邻节，通知父页同步状态 */
+    if (d && d.t === 'arith-book-go' && d.file){
+      if (d.file !== curFile){
+        curFile = d.file;
+        frame.setAttribute('data-file', d.file);
+      }
+      curAnchor = '';
+      saveState();
+      return;
+    }
+    if (!d || d.t !== 'arith-spy' || !d.id) return;
+    var a = null;
+    rail.querySelectorAll('.sec-btn').forEach(function(x){ if ((!d.p || x.dataset.file === d.p) && x.dataset.anchor === d.id) a = x; });
+    if (!a) return;
+    rail.querySelectorAll('.sec-btn.active').forEach(function(x){ x.classList.remove('active'); });
+    a.classList.add('active');
+    var chBtn = null, grpBtn = null;
+    rail.querySelectorAll('.ch-btn').forEach(function(b){ if (b.nextElementSibling.contains(a)) chBtn = b; });
+    rail.querySelectorAll('.grp-btn').forEach(function(b){ if (b.nextElementSibling.contains(a)) grpBtn = b; });
+    collapseAllExcept(grpBtn, chBtn);
+    if (chBtn && !chBtn.nextElementSibling.classList.contains('open')) {
+      chBtn.classList.add('open'); chBtn.nextElementSibling.classList.add('open');
+      if (!chBtn.dataset.loaded) { chBtn.dataset.loaded = '1'; }
+    }
+    if (grpBtn && !grpBtn.nextElementSibling.classList.contains('open')) {
+      grpBtn.classList.add('open'); grpBtn.nextElementSibling.classList.add('open');
+    }
+    /* v57 目录自滚动：让高亮项保持可视（居中） */
+    var _tar2 = document.querySelector('#book-rail .sec-btn.active');
+    if (_tar2){
+      var _vr2 = rail.getBoundingClientRect();
+      var _tr2 = _tar2.getBoundingClientRect();
+      var _mid2 = _vr2.top + _vr2.height / 2;
+      var _tm2 = _tr2.top + _tr2.height / 2;
+      if (Math.abs(_tm2 - _mid2) > _vr2.height / 4){
+        rail.scrollTop += (_tm2 - _mid2);
+      }
+    }
+  });
+})();
+</script>
+<script>
+});
+</script>
+
+
+<script>
+/* 逐步执行 explain 自动初始化 */
+function injectExplain(rp){
+  if(rp.querySelector('.run-explain')) return;
+  var div = document.createElement('div');
+  div.className = 'run-explain';
+  div.innerHTML = '<div class="run-explain-head"><span class="label">逐步执行</span><label class="explain-switch"><input type="checkbox" class="explain-mode"><span class="slider"></span></label><span class="explain-mode-label">parse</span><button class="explain-btn" type="button">▶ 逐步运行</button><span class="explain-status"></span></div><textarea class="explain-editor" spellcheck="false" placeholder="粘贴要逐步执行的 BPL 代码…"></textarea><div class="explain-out"></div>';
+  rp.appendChild(div);
+  div.querySelector('.explain-btn').onclick = function(){ runExplain(div); };
+  var sw = div.querySelector('.explain-mode');
+  sw.onchange = function(){ div.querySelector('.explain-mode-label').textContent = sw.checked ? 'token' : 'parse'; };
+}
+function flatStatement(tree){
+  if(tree.kind === 'Statement') return tree.children;
+  for(var i = 0; i < (tree.children||[]).length; i++){
+    var r = flatStatement(tree.children[i]);
+    if(r) return r;
+  }
+  return null;
+}
+function simpleTokenize(code){
+  var toks = [], i = 0;
+  while(i < code.length){
+    var ch = code[i];
+    if(/\s/.test(ch)){ i++; continue; }
+    if(/[0-9.]/.test(ch)){
+      var j = i;
+      while(j < code.length && /[0-9.]/.test(code[j])) j++;
+      toks.push({start:i, end:j, text:code.slice(i,j)});
+      i = j; continue;
+    }
+    toks.push({start:i, end:i+1, text:ch});
+    i++;
+  }
+  return toks;
+}
+function getContextCode(div){
+  var rp = div.closest('.run-body, .run-para');
+  var ctx = '';
+  if(rp){ var ed = rp.querySelector('.run-editor'); if(ed && ed.value.trim()) ctx = ed.value.trim(); }
+  if(!ctx){
+    var sec = div.closest('section, .sec, .ch');
+    if(sec){
+      var codes = sec.querySelectorAll('code.lang-bpl, code.lang-bplzh');
+      var parts = [];
+      codes.forEach(function(c){ if(c.textContent.trim()) parts.push(c.textContent.trim()); });
+      if(parts.length) ctx = parts.join('\n');
+    }
+  }
+  ctx = ctx.replace(/^\s*%%bpl\s*[\r\n]+/, '').replace(/^\s*%%python\s*[\r\n]+/, '');
+  return ctx;
+}
+function runExplain(div){
+  var editor = div.querySelector('.explain-editor');
+  var out = div.querySelector('.explain-out');
+  var status = div.querySelector('.explain-status');
+  var mode = div.querySelector('.explain-mode').checked ? 'token' : 'parse';
+  var code = editor.value.trim();
+  out.innerHTML = '';
+  if(!code){ status.textContent = '请先粘贴代码'; return; }
+  var ctxCode = getContextCode(div);
+  if(mode === 'token'){ runSteps(div, code, simpleTokenize(code), /[\u4e00-\u9fff]/.test(code), ctxCode); return; }
+  var isHanzi = /[\u4e00-\u9fff]/.test(code);
+  fetch('/parse?code=' + encodeURIComponent(code)).then(function(r){ return r.json(); }).then(function(tree){
+    var nodes = flatStatement(tree);
+    if(!nodes || !nodes.length || nodes.every(function(n){ return n.kind === 'Error' || n.error; })) nodes = simpleTokenize(code);
+    runSteps(div, code, nodes, isHanzi, ctxCode);
+  }).catch(function(){ runSteps(div, code, simpleTokenize(code), isHanzi, ctxCode); });
+}
+function runSteps(div, code, nodes, isHanzi, ctxCode){
+  var out = div.querySelector('.explain-out');
+  div.querySelector('.explain-status').textContent = '逐步求值…';
+  getBPL().then(function(m){
+    var step = 0;
+    function runSlice(slice){
+      return new Promise(function(resolve){
+        var full = '';
+        if(ctxCode) full = ctxCode + '\n';
+        full += slice;
+        if(isHanzi && !/hanzi_aliases/.test(full)) full = '•prefs ["hanzi_aliases":$t] ⋄ ' + full;
+        var outs = [], done = false;
+        var tid = setTimeout(function(){ if(!done){done=true; resolve(null);} }, 1500);
+        try{
+          new m.Session().run(full, function(o){
+            var txt = o && o.data && o.data['text/plain'];
+            if(txt !== undefined && txt !== null) outs.push(String(txt));
+          });
+          if(!done){ done = true; clearTimeout(tid); resolve(outs.length ? String(outs[outs.length-1]).split('\n').pop() : ''); }
+        }catch(e){ if(!done){ done = true; clearTimeout(tid); resolve(null); } }
+      });
+    }
+    function next(i){
+      if(i < 0){ div.querySelector('.explain-status').textContent = '完成。'; out.classList.add('show'); return; }
+      var start = nodes[i].start;
+      var end = nodes[nodes.length - 1].end;
+      var slice = code.slice(start, end);
+      step++;
+      var row = document.createElement('div');
+      row.className = 'explain-step';
+      row.innerHTML = '<span class="n">#'+step+'</span><span class="src"></span><span class="res"></span>';
+      row.querySelector('.src').textContent = slice;
+      out.appendChild(row);
+      runSlice(slice).then(function(res){
+        if(res === null){ row.classList.add('skip'); row.querySelector('.res').textContent = '→ （跳过）'; }
+        else { row.querySelector('.res').textContent = '→ ' + (res || '∅'); }
+        setTimeout(function(){ next(i-1); }, 50);
+      });
+    }
+    out.classList.add('show');
+    next(nodes.length - 1);
+  }).catch(function(e){ div.querySelector('.explain-status').textContent = 'BPL 加载失败'; });
+}
+document.addEventListener('DOMContentLoaded', function(){
+  document.querySelectorAll('.run-body, .run-para').forEach(function(rp){ injectExplain(rp); });
+});
+</script>
+<script>
+/* Notation 代码搜索 */
+(function(){
+  var fab = document.createElement('div');
+  fab.className = 'nsearch-fab';
+  fab.innerHTML = '<input type="text" placeholder="自然语言搜代码…" class="nsearch-input"><button class="nsearch-btn">搜索</button>';
+  document.body.appendChild(fab);
+  var results = document.createElement('div');
+  results.className = 'nsearch-results';
+  document.body.appendChild(results);
+  var input = fab.querySelector('.nsearch-input');
+  var btn = fab.querySelector('.nsearch-btn');
+  function doSearch(){
+    var q = input.value.trim();
+    if(!q){ results.classList.remove('show'); return; }
+    results.innerHTML = '<div class="nsearch-title">搜索中…</div>';
+    results.classList.add('show');
+    fetch('/notation_search?query=' + encodeURIComponent(q))
+      .then(function(r){ return r.json(); })
+      .then(function(data){
+        var items = data.results || [];
+        if(!items.length){ results.innerHTML = '<div class="nsearch-empty">没找到相关代码</div>'; return; }
+        var html = '<div class="nsearch-title">找到 ' + items.length + ' 个相关代码</div>';
+        items.forEach(function(it){
+          var code = it.code.split('\n').slice(0,3).join('\n');
+          var link = it.file + (it.anchor ? '#' + it.anchor : '');
+          html += '<div class="nsearch-item" data-link="' + link + '"><div class="ctx">' + (it.context || it.page_title) + '</div><div class="code">' + code + '</div></div>';
+        });
+        var model = data.model || 'unknown';
+        var cost = data.cost || 0;
+        html += '<div class="nsearch-footer">共搜 ' + (data.total_blocks||0) + ' 个代码块 ｜ API ' + (data.api_calls||0) + ' 次 ｜ 耗时 ' + (data.elapsed_ms||0) + ' ms ｜ 模型：' + model + ' ｜ 费用：$' + cost.toFixed(5) + '</div>';
+        results.innerHTML = html;
+        results.querySelectorAll('.nsearch-item').forEach(function(el){
+          el.onclick = function(){ window.location.href = el.getAttribute('data-link'); };
+        });
+      })
+      .catch(function(e){ results.innerHTML = '<div class="nsearch-empty">搜索失败</div>'; });
+  }
+  btn.onclick = doSearch;
+  input.onkeydown = function(e){ if(e.key === 'Enter') doSearch(); };
+  document.addEventListener('click', function(e){
+    if(!fab.contains(e.target) && !results.contains(e.target)) results.classList.remove('show');
+  });
+})();
+</script>
+</body>
+</html>

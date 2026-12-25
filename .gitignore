@@ -1,0 +1,39 @@
+# ---- 不发布到公开仓库的本地产物与开发文件 ----
+
+# 截图 / 备份 / 构建目录
+_shots/
+build/
+index_bak/
+*_bak/
+notation4solveit/
+notation4solveit.zip
+
+# 旧版本地 wasm 引擎（页面实际从 jsdelivr CDN 加载 basedpl）
+basedpl_wasm_bg.wasm
+basedpl_wasm.js
+
+# 生成的代码索引
+code_index.json
+
+# 损坏的占位字体（实为误存的 HTML 页面，非真实 TTF）
+fonts/apl385.ttf
+
+# 后端 / 联调脚本（静态 Pages 站点不需要）
+explain_server.py
+notation_parse_server.py
+parse_endpoint_snippet.py
+verify_final.mjs
+_gen_code_index.py
+sync_to_upload.sh
+
+# 内部开发文档
+SH脚本Workflow自动化指南.md
+
+# 临时文件
+*.tmp
+*.bak-*
+.DS_Store
+
+# 编辑器
+.vscode/
+.idea/
